@@ -3,56 +3,56 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DalmaFit: gym diet from your own Odia kitchen</title>
 <meta name="description" content="DalmaFit builds a high-protein gym diet from everyday Odia food (dalma, bhata, chhena, macha, saga), follows the Odia calendar and lets the whole family track it together. Free for one person; Pro from ₹149 a month.">
-<meta name="theme-color" content="#c8341f">
+<meta name="theme-color" content="#191C3F">
 <link rel="icon" href="app/icons/icon-192.png"><link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
 <meta property="og:title" content="DalmaFit: gym diet from your own Odia kitchen">
 <meta property="og:description" content="Protein targets, an Indian meal plan, a shared grocery list and morning reminders for the whole family.">
 <meta property="og:image" content="app/icons/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Noto+Sans+Oriya:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151212);--ink:light-dark(#1d1716,#f4ece8);--mut:light-dark(#6d625f,#b3a6a2);--red:#c8341f;--tur:#f2b000;--card:light-dark(#f7f2ee,#221c1b);--line:light-dark(#e6ddd8,#3a302e)}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5FB,#10122A);--surface:light-dark(#fff,#1A1D3D);--ink:light-dark(#191C3F,#F1F2FF);--mut:light-dark(#565B7E,#A9ADD3);--line:light-dark(#DCE0EE,#30345F);--indigo:#191C3F;--haldi:#FFC21A;--saga:light-dark(#0B8F5E,#34D399);--kansa:#B98A2E;--alta:light-dark(#E2336B,#FF6B95);--link:light-dark(#2F3593,#FFD666);--red:var(--indigo);--tur:var(--haldi);--card:var(--surface);--disp:"Bricolage Grotesque","Noto Sans Oriya",Archivo,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}h1,h2,h3{font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Noto Sans Oriya",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}h1,h2,h3{font-family:var(--disp);font-stretch:85%;letter-spacing:-.01em;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
 .w{max-width:1120px;margin:0 auto;padding:0 max(5vw,16px)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;font-weight:700;text-decoration:none;font-size:17px}
-.btn.y{background:var(--tur);color:#1d1716}.btn.r{background:var(--red);color:#fff}.btn.o{border:2px solid currentColor}
-nav.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.y,.btn.r{background:var(--haldi);color:var(--indigo);box-shadow:0 3px 0 #C79400}.btn.o{border:2px solid var(--line);background:var(--surface)}
+nav.top{position:sticky;top:0;z-index:5;background:var(--indigo);color:#fff}
 nav.top .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
-nav.top b{font-size:22px;font-weight:800;display:flex;gap:8px;align-items:center}nav.top b img{width:30px;height:30px;border-radius:8px}
+nav.top b{font-family:var(--disp);font-stretch:80%;font-size:24px;font-weight:800;display:flex;gap:8px;align-items:center}nav.top b img{width:30px;height:30px;border-radius:8px}
 nav.top .l{display:flex;gap:18px;align-items:center}nav.top .l a{text-decoration:none;font-weight:600;font-size:15px}
 nav.top .l .btn{min-height:40px;padding:0 16px;font-size:15px}
 @media(max-width:640px){nav.top .l a:not(.btn){display:none}}
-.hero{background:var(--red);color:#fff;padding:clamp(28px,5vw,72px) 0 0;overflow:hidden}
+.hero{background:var(--indigo);color:#F1F2FF;padding:clamp(28px,5vw,72px) 0 0;overflow:hidden}
 .hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end}
 .hero h1{font-size:clamp(36px,5.4vw,60px)}.hero p{font-size:clamp(17px,1.6vw,20px);max-width:34em;opacity:.95;margin:18px 0 26px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-bottom:clamp(28px,5vw,72px)}.hero small{opacity:.85}
-.phone{justify-self:center;width:min(320px,80vw);background:#1d1716;border-radius:36px 36px 0 0;padding:14px 14px 0;box-shadow:0 30px 60px rgba(0,0,0,.35)}
-.scr{background:#fff;color:#1d1716;border-radius:24px 24px 0 0;padding:16px 16px 6px}
-.scr .hd{background:var(--red);color:#fff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between}
+.phone{justify-self:center;width:min(320px,80vw);background:#0B0D22;border-radius:36px 36px 0 0;padding:14px 14px 0;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.scr{background:#F3F5FB;color:#191C3F;border-radius:24px 24px 0 0;padding:16px 16px 6px}
+.scr .hd{background:#fff;color:#191C3F;border:1px solid #DCE0EE;border-radius:999px;padding:10px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between}
 .scr .rg{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin:12px 0}
-.scr .it{display:flex;justify-content:space-between;background:#f7f2ee;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}
-.scr .it.on{background:#fbe3dc;text-decoration:line-through;text-decoration-color:var(--red)}.scr .it em{font-style:normal;color:#6d625f}
+.scr .it{display:flex;justify-content:space-between;background:#fff;border:1px solid #DCE0EE;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px}
+.scr .it.on{background:#FFF1C7;border-color:transparent}.scr .it em{font-style:normal;color:#565B7E;font-weight:600}
 @media(max-width:820px){.hero .w{grid-template-columns:1fr}.hero .cta{padding-bottom:8px}}
 section.band{padding:clamp(40px,6vw,88px) 0}section.band h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:10px}
 .lead{color:var(--mut);max-width:40em;margin:0 0 28px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
-.steps div{background:var(--card);border-radius:18px;padding:22px}.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;margin-bottom:12px}
+.steps div{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px}.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--haldi);color:var(--indigo);font-family:var(--disp);font-weight:800;margin-bottom:12px}
 .steps h3{font-size:20px;margin-bottom:6px}.steps p{margin:0;color:var(--mut)}
 @media(max-width:760px){.steps{grid-template-columns:1fr}}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.feat div{border-top:4px solid var(--tur);padding-top:14px}.feat h3{font-size:19px;margin-bottom:6px}.feat p{margin:0;color:var(--mut);font-size:16px}
+.feat div{border-top:3px solid var(--kansa);padding-top:14px}.feat h3{font-size:19px;margin-bottom:6px}.feat p{margin:0;color:var(--mut);font-size:16px}
 @media(max-width:860px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.feat{grid-template-columns:1fr}}
-.alt{background:var(--card)}
+.alt{background:var(--surface)}
 .price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:860px}
-.pc{background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column}
-.pc.pro{border-color:var(--red)}.pc h3{font-size:22px}.pc .amt{font-size:44px;font-weight:800;margin:8px 0 2px}.pc .amt small{font-size:16px;font-weight:400;color:var(--mut)}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column}
+.pc.pro{border:2px solid var(--haldi)}.pc h3{font-size:22px}.pc .amt{font-family:var(--disp);font-stretch:85%;font-size:48px;font-weight:800;margin:8px 0 2px}.pc .amt small{font-size:16px;font-weight:400;color:var(--mut)}
 .pc ul{padding-left:20px;margin:16px 0 22px;display:grid;gap:6px;flex:1}.pc .btn{width:100%}
-.tag{display:inline-block;background:var(--tur);color:#1d1716;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+.tag{display:inline-block;background:color-mix(in srgb,var(--alta) 14%,transparent);color:var(--alta);font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;margin-left:6px;vertical-align:middle}
 @media(max-width:700px){.price{grid-template-columns:1fr}}
 details{border-bottom:1px solid var(--line);padding:14px 0;max-width:820px}summary{font-weight:700;cursor:pointer;font-size:18px}details p{color:var(--mut);margin:10px 0 0}
-footer{background:#1d1716;color:#f4ece8;padding:36px 0}footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer a{margin-right:16px;font-size:15px}footer p{margin:0;font-size:14px;opacity:.8}
-:focus-visible{outline:3px solid var(--tur);outline-offset:3px}
+footer{background:var(--indigo);color:#F1F2FF;padding:36px 0}footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer a{margin-right:16px;font-size:15px}footer p{margin:0;font-size:14px;opacity:.8}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head>
 <body>
@@ -64,7 +64,7 @@ footer{background:#1d1716;color:#f4ece8;padding:36px 0}footer .w{display:flex;fl
   <div class="cta"><a class="btn y" href="app/">Start free</a><small>Free for one person · 7 days of Pro included</small></div></div>
  <div class="phone" aria-hidden="true"><div class="scr">
   <div class="hd"><span>ଆଜି · Today</span><span>Manabasa: veg</span></div>
-  <div class="rg"><svg viewBox="0 0 160 160" width="110" height="110"><circle cx="80" cy="80" r="66" fill="none" stroke="#e6ddd8" stroke-width="16"/><circle cx="80" cy="80" r="66" fill="none" stroke="#c8341f" stroke-width="16" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="130" transform="rotate(-90 80 80)"/><text x="80" y="86" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="40" fill="#1d1716">88</text><text x="80" y="108" text-anchor="middle" font-family="Archivo" font-size="13" fill="#6d625f">of 130 g</text></svg>
+  <div class="rg"><svg viewBox="0 0 160 160" width="110" height="110"><circle cx="80" cy="80" r="78" fill="#fff" stroke="#B98A2E" stroke-width="2"/><circle cx="80" cy="80" r="70" fill="none" stroke="#E8EBF5" stroke-width="7"/><circle cx="80" cy="80" r="70" fill="none" stroke="#FFC21A" stroke-width="7" stroke-linecap="round" stroke-dasharray="439.8" stroke-dashoffset="142" transform="rotate(-90 80 80)"/><circle cx="80" cy="80" r="65" fill="#F3F5FB"/><g fill="#E8EBF5" stroke="#B98A2E" stroke-width="1.5"><circle cx="80" cy="33" r="14"/><circle cx="125" cy="80" r="14"/><circle cx="80" cy="127" r="14"/><circle cx="35" cy="80" r="14"/></g><g fill="#FFC21A"><circle cx="80" cy="33" r="12"/><circle cx="125" cy="80" r="12"/><circle cx="80" cy="127" r="6"/></g><circle cx="125" cy="80" r="12" fill="#0B8F5E"/><text x="80" y="88" text-anchor="middle" font-family="Bricolage Grotesque,Archivo" font-weight="800" font-size="28" fill="#191C3F">88</text><text x="80" y="102" text-anchor="middle" font-family="Archivo" font-size="10" fill="#565B7E">of 130 g</text></svg>
    <div style="font-size:14px"><b>Water</b> 2 of 3 L<br><b>Gym</b> done<br><b>Steps</b> 7,420</div></div>
   <div class="it on"><span>Chhena, 100 g</span><em>14 g</em></div><div class="it on"><span>Dalma, 1 big bowl</span><em>9 g</em></div><div class="it on"><span>Soya chunk tarkari</span><em>20 g</em></div><div class="it"><span>Sattu pana + badam</span><em>12 g</em></div><div class="it"><span>Chhena bhurji</span><em>14 g</em></div>
  </div></div>
@@ -99,7 +99,7 @@ footer{background:#1d1716;color:#f4ece8;padding:36px 0}footer .w{display:flex;fl
 <section class="band alt" id="faq"><div class="w"><h2>Questions</h2>
  <details><summary>Do I need to download it from the Play Store or App Store?</summary><p>No. Open the website on your phone and tap "Install app" (Android) or Share, then "Add to Home Screen" (iPhone). It then opens like any other app.</p></details>
  <details><summary>I'm vegetarian, or we go veg in Kartika. Will I hit my protein?</summary><p>Yes. Veg days lean on chhena, soya chunks, dalma, dahi, sattu and gaja mung. If the gap is still large, DalmaFit adds chakka dahi or a scoop of whey you can swap out.</p></details>
- <details><summary>Does it connect to my smartwatch?</summary><p>For now, type your daily steps from your watch app (NoiseFit, boAt, Samsung Health, Fitbit and others) and they count towards the family step challenge. Automatic sync is planned for the DalmaFit Android app.</p></details>
+ <details><summary>Does it connect to my smartwatch?</summary><p>For now, type your daily steps from your watch app (NoiseFit, boAt, Samsung Health, Fitbit and others) and they count towards the family step challenge. With a Garmin watch, the DalmaFit Android app fills in steps, sleep and heart rate from Garmin Connect on its own.</p></details>
  <details><summary>How does family sharing work?</summary><p>With Pro you get a 6-character invite code. Your partner or family sign up, enter the code, and everyone sees each other's progress. Each person keeps their own plan and targets.</p></details>
  <details><summary>What happens when the free trial ends?</summary><p>You move to Free automatically. Nothing is charged unless you subscribe, and your data stays.</p></details>
  <details><summary>Can I cancel any time?</summary><p>Yes, from Settings in the app. Pro stays on until the end of the period you paid for, then the household moves to Free.</p></details>

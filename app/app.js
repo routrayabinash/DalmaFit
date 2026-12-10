@@ -470,7 +470,7 @@ function renderToday() {
   const diff = Math.round((d - today()) / 864e5), minDiff = isPro() ? -120 : -6, tag = dayTag(m, d);
   let meals = '', g = '';
   const groups = [...new Set(pl.map(i => i.g))].map(gn => { const its = pl.filter(i => i.g === gn), max = Math.max(...its.map(i => +i.p)), got = its.filter(i => r.meals.includes(i.id)).reduce((s, i) => s + i.p, 0); return { gn, got, max }; });
-  for (const i of pl) { if (i.g !== g) { const G = groups.find(x => x.gn === i.g); meals += `<li class="grp"><span>${esc(t(i.g))}</span><i class="${G.got >= G.max ? 'full' : ''}">${G.got} g</i></li>`; g = i.g; } const on = r.meals.includes(i.id);
+  for (const i of groups.flatMap(G => pl.filter(x => x.g === G.gn))) { if (i.g !== g) { const G = groups.find(x => x.gn === i.g); meals += `<li class="grp"><span>${esc(t(i.g))}</span><i class="${G.got >= G.max ? 'full' : ''}">${G.got} g</i></li>`; g = i.g; } const on = r.meals.includes(i.id);
     meals += `<li><label class="it${on ? ' on' : ''}"><input type="checkbox" data-meal="${esc(i.id)}" ${on ? 'checked' : ''} ${mine ? '' : 'disabled'}><span>${esc(io(i))}</span><em>${+i.p} g</em></label></li>`; }
   const xs = r.extras.reduce((s, x) => s + x, 0), ex = m.extras || [];
   const exLabel = q => q.length > 2 ? (LANG === 'or' ? q[1] : q[0]) : q[0], exG = q => +q[q.length - 1];
