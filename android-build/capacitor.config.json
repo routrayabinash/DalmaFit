@@ -1,0 +1,7 @@
+{
+  "appId": "app.dalmafit",
+  "appName": "DalmaFit",
+  "webDir": "www",
+  "android": { "backgroundColor": "#16111f" },
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_dalmafit", "iconColor": "#ff5a36" } }
+}

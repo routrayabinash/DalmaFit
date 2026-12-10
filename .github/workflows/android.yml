@@ -1,0 +1,76 @@
+name: Android APK
+
+# Builds the DalmaFit Android app (the web app in app/ inside Capacitor, plus Garmin sync
+# through Health Connect) on GitHub's servers and attaches the APK to a release.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'android-build/**', 'privacy.html', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor and plugins
+        working-directory: android-build
+        run: npm install --no-audit --no-fund
+
+      - name: Copy the web app
+        run: |
+          rm -rf android-build/www && mkdir -p android-build/www
+          cp -r app/. android-build/www/
+          cp privacy.html android-build/www/privacypolicy.html
+
+      - name: Create the Android project
+        working-directory: android-build
+        run: |
+          npx cap add android
+          # Health Connect needs Android 8.0+ (API 26)
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 26/' android/variables.gradle
+          # app version follows the build number so new APKs install over old ones
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]+\"/versionName \"1.0.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
+          # icons
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r res/. android/app/src/main/res/
+          # privacy policy shown in the Health Connect permission screen
+          sed -i 's#</resources>#    <string name="health_connect_privacy_policy_url">https://routrayabinash.github.io/DalmaFit/privacy.html</string>\n</resources>#' android/app/src/main/res/values/strings.xml
+          npx cap sync android
+          grep -E "minSdkVersion|compileSdkVersion|targetSdkVersion" android/variables.gradle
+
+      - name: Use the fixed test signing key
+        run: mkdir -p ~/.android && cp android-build/debug.keystore ~/.android/debug.keystore
+
+      - name: Build the APK
+        working-directory: android-build/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=DalmaFit-1.0.${GITHUB_RUN_NUMBER}.apk
+          cp android-build/android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          gh release create "v1.0.${GITHUB_RUN_NUMBER}" "$APK" \
+            --title "DalmaFit 1.0.${GITHUB_RUN_NUMBER} (test build)" \
+            --notes "Test build for family testing. Download the .apk on your Android phone and open it to install. Garmin: Garmin Connect app → More → Settings → Health Connect → turn on, then DalmaFit → Settings → Connect Garmin Connect." \
+            --latest

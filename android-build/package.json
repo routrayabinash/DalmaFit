@@ -1,0 +1,12 @@
+{
+  "name": "dalmafit-android",
+  "private": true,
+  "description": "Builds the DalmaFit Android app (web app in app/ + Garmin via Health Connect)",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capgo/capacitor-health": "^9.0.0"
+  }
+}

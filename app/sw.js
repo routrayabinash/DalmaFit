@@ -1,4 +1,4 @@
-const CACHE = 'dalmafit-v2';
+const CACHE = 'dalmafit-v3';
 const SHELL = ['./', './index.html', './app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 

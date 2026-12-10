@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DalmaFit</title>
-<meta name="theme-color" content="#c8341f">
+<meta name="theme-color" content="#16111f">
 <meta name="description" content="DalmaFit: your gym diet from your own Indian kitchen, for the whole family.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DalmaFit">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151212);--ink:light-dark(#1d1716,#f4ece8);--mut:light-dark(#6d625f,#b3a6a2);--red:light-dark(#c8341f,#e0563f);--tur:#f2b000;--card:light-dark(#f7f2ee,#221c1b);--line:light-dark(#e6ddd8,#3a302e);--on:light-dark(#fbe3dc,#3a1f1a)}
 *{box-sizing:border-box;min-width:0}
@@ -89,12 +89,53 @@ nav.tabs svg{width:24px;height:24px}
 .chips input{width:auto;min-height:0;accent-color:var(--red)}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .code{font-size:30px;font-weight:800;letter-spacing:.15em;text-align:center;background:var(--card);border-radius:12px;padding:12px}
+
+/* ===== Gen Z refresh: night thali ===== */
+:root{color-scheme:dark light;--bg:light-dark(#fff8ee,#16111f);--ink:light-dark(#1f1729,#f7f1ff);--mut:light-dark(#6e6478,#ab9fbd);--red:light-dark(#e8401f,#ff5a36);--tur:#ffc21a;--leaf:light-dark(#0f9d63,#3ddc97);--card:light-dark(#fff,#221a30);--line:light-dark(#eadfd2,#352b45);--on:light-dark(#ffe9df,#3a2131);--disp:"Bricolage Grotesque",Archivo,system-ui,sans-serif}
+h1,h2,h3,.big,.code,.plans b{font-family:var(--disp);font-stretch:85%;letter-spacing:-.01em}
+h2{font-size:24px}
+button{border-radius:14px}
+.pri{box-shadow:0 3px 0 light-dark(#a82a12,#b8321a);transform:translateY(0);transition:transform .08s}
+.pri:active{transform:translateY(2px);box-shadow:0 1px 0 light-dark(#a82a12,#b8321a)}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.top h1{font-size:28px;font-weight:800;font-stretch:80%;color:var(--red)}
+.top small a{color:var(--ink)!important}
+.top button{border-color:var(--line);color:var(--ink)}
+.streak{display:inline-flex;align-items:center;gap:4px;font-family:var(--disp);font-weight:800;font-size:18px;background:var(--on);color:var(--red);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.streak.cold{background:var(--card);color:var(--mut)}
+.card,.kv div,.it,.li,.lock,.brief{border:1px solid var(--line)}
+.card{border-radius:20px}
+.brief{background:var(--card);border-radius:20px}.brief h3{color:var(--ink);font-size:20px}
+.ring{width:180px;height:180px}.ring .big{font-size:56px}
+.ring svg circle:last-child{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.kv b{font-family:var(--disp);font-size:20px}
+.tag{font-family:var(--disp);font-weight:800;font-size:16px;transform:rotate(-2deg)}
+.tag.win{background:var(--leaf);color:#0b2318}
+.bar s.full,.wk i s.full{background:var(--leaf)}
+.it.on{background:var(--on);border-color:transparent}
+.gl button[aria-pressed=true]{background:#38bdf8;border-color:#38bdf8;color:#082032}
+nav.tabs{background:light-dark(rgba(255,248,238,.92),rgba(22,17,31,.92));backdrop-filter:blur(10px)}
+nav.tabs a[aria-current=page]{color:var(--red)}
+nav.tabs a[aria-current=page] svg{stroke-width:2.6}
+.gcard{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.gcard small{color:var(--mut);font-size:13px}
+.gk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gk span{display:block;color:var(--mut);font-size:12px}.gk b{font-family:var(--disp);font-size:19px;white-space:nowrap}
+@media(max-width:380px){.gk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stk{border-radius:18px;padding:12px 8px;text-align:center;background:var(--card);border:1px dashed var(--line);color:var(--mut)}
+.stk i{display:block;font-style:normal;font-size:30px;line-height:1.1;filter:grayscale(1);opacity:.45}
+.stk b{display:block;font-family:var(--disp);font-size:14px;line-height:1.15;margin-top:4px}
+.stk small{display:block;font-size:11px;line-height:1.25;margin-top:2px}
+.stk.got{border-style:solid;border-color:transparent;background:var(--on);color:var(--ink)}
+.stk.got i{filter:none;opacity:1}
+.stk.got:nth-child(3n+1){transform:rotate(-2deg)}.stk.got:nth-child(3n){transform:rotate(1.5deg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<header class="top"><div class="w"><div><h1>DalmaFit</h1><small id="sub">Gym diet from your own Odia kitchen</small></div><button id="install" class="hide">Install app</button></div></header>
+<header class="top"><div class="w"><div><h1>DalmaFit</h1><small id="sub">Gym diet from your own Odia kitchen</small></div><div class="row" style="flex-wrap:nowrap"><span id="streak"></span><button id="install" class="hide">Install app</button></div></div></header>
 <main id="app" class="w"><p style="padding:40px 0;text-align:center;color:var(--mut)">Loading…</p></main>
 <nav class="tabs hide" id="tabs"></nav>
 <div class="toast" id="toast" role="status"></div>
