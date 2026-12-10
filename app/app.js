@@ -33,6 +33,7 @@ const T = {
   bazaarToday:['Bazaar list for today','ଆଜିର ବଜାର ତାଲିକା'], bazaarWeek:['Weekly bazaar list','ସପ୍ତାହର ବଜାର ତାଲିକା'], bought:['Bought','କିଣାହେଲା'], add:['Add','ଯୋଡ଼ନ୍ତୁ'], additem:['Add item','ଜିନିଷ ଯୋଡ଼ନ୍ତୁ'],
   budget:['Food budget','ଖାଦ୍ୟ ବଜେଟ୍'], cheap:['Cheapest protein','ଶସ୍ତା ପ୍ରୋଟିନ୍'], family:['Kids and elders','ପିଲା ଓ ବଡ଼ମାନେ'], challenge:['Step challenge: last 7 days','ପାଦ ପ୍ରତିଯୋଗିତା: ଗତ ୭ ଦିନ'],
   lang:['ଓଡ଼ିଆ','English'], waterL:['Water','ପାଣି'], stepsL:['Steps','ପାଦ'],
+  togo:['g to go','ଗ୍ରାମ ବାକି'], nextup:['Next','ଏହା ପରେ'], tickit:['Ate it','ଖାଇଲି'], brief:['Morning brief','ସକାଳର ଯୋଜନା'], kcalnote:['Calories for the day: about','ଦିନର କ୍ୟାଲୋରି: ପ୍ରାୟ'],
   'After gym':['After gym','ବ୍ୟାୟାମ ପରେ'], 'Lunch':['Lunch','ମଧ୍ୟାହ୍ନ ଭୋଜନ'], 'Evening':['Evening','ସନ୍ଧ୍ୟା ଜଳଖିଆ'], 'Dinner':['Dinner','ରାତ୍ରି ଭୋଜନ'], 'Bedtime':['Bedtime','ଶୋଇବା ଆଗରୁ'],
 };
 const t = k => (T[k] || [k, k])[LANG === 'or' ? 1 : 0];
@@ -337,7 +338,7 @@ function streakChip() {
   const el = document.getElementById('streak'); if (!el) return;
   if (!S.me) { el.innerHTML = ''; return; }
   const n = streakOf(S.me);
-  el.innerHTML = `<span class="streak${n ? '' : ' cold'}" title="Days in a row you hit your protein">${n ? '🔥' : '🧊'} ${n}<span class="hide">day streak</span></span>`;
+  el.innerHTML = `<span class="streak${n ? '' : ' cold'}" role="img" aria-label="${n}-day protein streak" title="Days in a row you hit your protein">${n ? '🔥' : '🧊'} ${n}</span>`;
 }
 
 // ================= routing =================
@@ -357,13 +358,14 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 function render() {
   document.documentElement.lang = LANG === 'or' ? 'or' : 'en';
   const tabs = document.getElementById('tabs');
-  if (!S.session) { tabs.classList.add('hide'); document.getElementById('streak').innerHTML = ''; return renderAuth(); }
-  if (!S.me) { tabs.classList.add('hide'); return renderOnboard(); }
+  if (!S.session) { tabs.classList.add('hide'); document.getElementById('streak').innerHTML = ''; document.getElementById('me').innerHTML = ''; return renderAuth(); }
+  if (!S.me) { tabs.classList.add('hide'); document.getElementById('me').innerHTML = ''; return renderOnboard(); }
   const r = route();
   tabs.classList.remove('hide');
   tabs.innerHTML = TABS.map(id => `<a href="#${id}" ${r === id ? 'aria-current="page"' : ''}>${svg(ICON[id])}${t(id)}</a>`).join('');
   const badge = paid() ? 'Pro' : isPro() ? `Pro trial · ${trialDays()} day${trialDays() === 1 ? '' : 's'} left` : 'Free';
-  document.getElementById('sub').innerHTML = `${LANG === 'or' ? 'ନମସ୍କାର' : 'Hi'} ${esc(first(S.me.name))} · <a href="#settings" style="color:#fff">${t('settings')}</a> · <a href="#upgrade" style="color:#fff">${badge}</a>`;
+  document.getElementById('sub').innerHTML = `<a class="plan${isPro() ? ' pro' : ''}" href="#upgrade">${badge}</a>`;
+  document.getElementById('me').innerHTML = `<a class="ava" href="#settings" aria-label="${t('settings')}" title="${t('settings')}">${esc(first(S.me.name).slice(0, 1).toUpperCase())}</a>`;
   streakChip();
   ({ today: renderToday, together: renderTogether, groceries: renderGroceries, workout: renderWorkout, progress: renderProgress, settings: renderSettings, upgrade: renderUpgrade })[r]();
 }
@@ -454,12 +456,12 @@ function briefing() {
   const d = today(), y = addDays(d, -1), me = S.me, tag = dayTag(me, d) || (strictVeg(d) ? t('vegday') : '');
   const yl = S.mates.map(m => hasLog(m.id, y) ? `${esc(first(m.name))}: ${protein(m, y)}/${m.protein} g, ${logOf(m.id, y).water / 4} L, ${(logOf(m.id, y).steps || 0).toLocaleString('en-IN')} steps, gym ${logOf(m.id, y).gym ? 'done' : 'skipped'}` : `${esc(first(m.name))}: ${t('nothing')}`).join(' · ');
   const tips = TIPS[me.goal] || TIPS.maintain;
-  return `<div class="brief"><h3>${t('gm')}</h3>
+  return `<details class="brief"><summary>${t('brief')}</summary><div class="bd">
    <p><b>${t('yesterday')}</b> ${yl}</p>
    <p><b>${t('today')}</b> ${me.protein} ${t('ofprotein')}${tag ? ' · ' + esc(tag) : ''}, 3 L.</p>
    <p><b>${t('tip')}</b> ${esc(tips[Math.floor(d / 864e5) % tips.length])}</p>
    ${isPro() ? `<p><b>${d.getDay() === 0 ? t('weekly') : t('buy')}</b> ${esc(grocSuggest(d).map(g => g[0]).join(', '))} <a href="#groceries">${t('openlist')}</a></p>` : ''}
-   ${d.getDay() === 0 ? '<p><b>Sunday</b> weigh-in day. <a href="#progress">Log it</a></p>' : ''}</div>`;
+   ${d.getDay() === 0 ? '<p><b>Sunday</b> weigh-in day. <a href="#progress">Log it</a></p>' : ''}</div></details>`;
 }
 
 // ================= Today =================
@@ -467,20 +469,25 @@ function renderToday() {
   const m = viewM(), d = S.cur, r = logOf(m.id, d), pr = protein(m, d), tg = m.protein, pl = planOf(m, d), mine = m.id === S.me.id;
   const diff = Math.round((d - today()) / 864e5), minDiff = isPro() ? -120 : -6, tag = dayTag(m, d);
   let meals = '', g = '';
-  for (const i of pl) { if (i.g !== g) { meals += `<li class="grp">${esc(t(i.g))}</li>`; g = i.g; } const on = r.meals.includes(i.id);
+  const groups = [...new Set(pl.map(i => i.g))].map(gn => { const its = pl.filter(i => i.g === gn), max = Math.max(...its.map(i => +i.p)), got = its.filter(i => r.meals.includes(i.id)).reduce((s, i) => s + i.p, 0); return { gn, got, max }; });
+  for (const i of pl) { if (i.g !== g) { const G = groups.find(x => x.gn === i.g); meals += `<li class="grp"><span>${esc(t(i.g))}</span><i class="${G.got >= G.max ? 'full' : ''}">${G.got} g</i></li>`; g = i.g; } const on = r.meals.includes(i.id);
     meals += `<li><label class="it${on ? ' on' : ''}"><input type="checkbox" data-meal="${esc(i.id)}" ${on ? 'checked' : ''} ${mine ? '' : 'disabled'}><span>${esc(io(i))}</span><em>${+i.p} g</em></label></li>`; }
   const xs = r.extras.reduce((s, x) => s + x, 0), ex = m.extras || [];
   const exLabel = q => q.length > 2 ? (LANG === 'or' ? q[1] : q[0]) : q[0], exG = q => +q[q.length - 1];
   const plateText = `${first(m.name)}'s thali (${d.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'short'})}${tag ? ', ' + tag : ''}):\n` + pl.map(i => `• ${io(i)} (${i.p} g)`).join('\n') + `\nProtein target ${tg} g. Made with ${APP}.`;
-  app.innerHTML = `<section class="sec">${diff === 0 && mine ? briefing() + '<div style="height:14px"></div>' : ''}${seg()}
+  const nxt = pl.filter(i => !r.meals.includes(i.id)).sort((a, b) => b.p - a.p)[0];
+  app.innerHTML = `<section class="sec">${seg()}
    <div class="dn"><button id="prev" aria-label="Previous day" ${diff <= minDiff ? 'disabled' : ''}>‹</button><b>${diff === 0 ? t('today') : diff === -1 ? t('yesterday') : d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'})}</b><button id="next" aria-label="Next day" ${diff >= 0 ? 'disabled' : ''}>›</button></div>
    ${diff <= minDiff && !isPro() ? '<p class="note" style="text-align:center">Free shows the last 7 days. <a href="#upgrade">Pro</a> keeps all your history.</p>' : ''}
-   <div class="hero"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="68" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="80" cy="80" r="68" fill="none" stroke="${pr >= tg ? 'var(--leaf)' : 'var(--red)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="427.3" stroke-dashoffset="${427.3 * (1 - Math.min(pr / tg, 1))}"/></svg><div class="c"><span class="big">${pr}</span><small>/ ${tg} ${t('ofprotein')}</small></div></div>
-   <div class="kv"><div><span>${t('ticked')}</span><b>${r.meals.filter(id => pl.some(i => i.id === id)).length} / ${pl.length}</b></div><div><span>${t('kcal')}</span><b>${(+m.kcal).toLocaleString('en-IN')}</b></div><div><span>${t('waterL')}</span><b>${r.water / 4} / 3 L</b></div><div><span>${t('stepsL')}</span><b>${(r.steps || 0).toLocaleString('en-IN')}</b></div></div></div>
-   ${tag ? `<span class="tag">${esc(tag)}</span>` : (pr >= tg ? `<span class="tag win">${t('hit')}</span>` : '')}
+   ${thali(m, d, r, pl, groups, pr, tg)}
+   ${tag ? `<span class="tag">${esc(tag)}</span>` : ''}
+   ${pr >= tg ? `<p class="won-line">${t('hit')}</p>` : (mine && nxt ? `<div class="next"><p><b>${tg - pr} ${t('togo')}</b><span>${t('nextup')}: ${esc(io(nxt))}, +${+nxt.p} g</span></p><button class="pri" id="nx" data-id="${esc(nxt.id)}">${t('tickit')}</button></div>` : '')}
+   <div class="stats"><div><span>${t('ticked')}</span><b>${r.meals.filter(id => pl.some(i => i.id === id)).length} / ${pl.length}</b></div><div><span>${t('waterL')}</span><b>${r.water / 4} / 3 L</b></div><div><span>${t('stepsL')}</span><b>${(r.steps || 0).toLocaleString('en-IN')}</b></div></div>
+   ${diff === 0 && mine ? briefing() : ''}
    ${mine ? '' : `<p class="note">You are viewing ${esc(m.name)}'s day. Only they can change it.</p>`}</section>
    <section class="sec"><h2>${mine ? t('myplate') : esc(first(m.name)) + "'s thali"}</h2><ul class="ml">${meals}</ul>
-   ${mine ? `<p class="grp">${t('extra')}</p><div class="row">${ex.map((q, i) => `<button data-x="${i}">${esc(exLabel(q))} <span style="color:var(--mut)">${exG(q)} g</span></button>`).join('')}${r.extras.length ? `<button data-undo="1">${t('undo')} (${xs} g)</button>` : ''}</div>` : (xs ? `<p class="note">Extras: ${xs} g</p>` : '')}
+   <p class="note">${t('kcalnote')} ${(+m.kcal).toLocaleString('en-IN')} kcal.</p>
+   ${mine ? `<p class="grp">${t('extra')}</p><div class="xs">${ex.map((q, i) => `<button data-x="${i}">${esc(exLabel(q))} <span>${exG(q)} g</span></button>`).join('')}${r.extras.length ? `<button data-undo="1">${t('undo')} (${xs} g)</button>` : ''}</div>` : (xs ? `<p class="note">Extras: ${xs} g</p>` : '')}
    <a class="wa" href="${wa(plateText)}" target="_blank" rel="noopener"><button style="width:100%;margin-top:12px">${t('sharePlate')}</button></a></section>
    <section class="sec"><h2>${t('water')}</h2><div class="gl">${Array.from({length:12}, (_, i) => `<button data-g="${i}" aria-pressed="${i < r.water}" aria-label="Glass ${i+1}" ${mine ? '' : 'disabled'}>${glass}</button>`).join('')}</div>
    <p class="note">${t('glasses')}</p>
@@ -497,7 +504,23 @@ function renderToday() {
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => editLog(l => { const i = +b.dataset.g; l.water = l.water === i + 1 ? i : i + 1; }));
   const sf = document.getElementById('sf'); if (sf) sf.onsubmit = e => { e.preventDefault(); const v = Math.max(0, Math.min(100000, +document.getElementById('st').value || 0)); editLog(l => { l.steps = v; }); };
   document.getElementById('gym').onclick = () => editLog(l => { l.gym = !l.gym; });
+  const nx = document.getElementById('nx'); if (nx) nx.onclick = () => editLog(l => { l.meals = [...new Set([...l.meals, nx.dataset.id])]; });
   const gs = document.getElementById('gsync'); if (gs) gs.onclick = () => watchSync(true);
+}
+const KS = { 'After gym':['Gym','ବ୍ୟାୟାମ'], 'Lunch':['Lunch','ମଧ୍ୟାହ୍ନ'], 'Evening':['Evening','ସନ୍ଧ୍ୟା'], 'Dinner':['Dinner','ରାତ୍ରି'], 'Bedtime':['Bedtime','ଶୋଇବା'] };
+function thali(m, d, r, pl, groups, pr, tg) {
+  const C = 160, R = 144, len = 2 * Math.PI * R, n = groups.length, frac = Math.min(pr / tg, 1);
+  const kats = groups.map((G, k) => {
+    const a = -Math.PI / 2 + k * 2 * Math.PI / n, x = C + 100 * Math.cos(a), y = C + 100 * Math.sin(a), f = Math.min(G.got / G.max, 1), full = G.got >= G.max;
+    const lab = (KS[G.gn] || [G.gn, G.gn])[LANG === 'or' ? 1 : 0];
+    return `<g><title>${esc(t(G.gn))}: ${G.got} g</title><circle class="kat" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="30"/><circle class="fill${full ? ' full' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(26 * Math.sqrt(f)).toFixed(1)}"/>
+      <text class="kl" x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}"${full ? ' style="fill:#fff"' : ''}>${esc(lab)}</text><text class="kl" x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" style="font-weight:800;font-size:13px${full ? ';fill:#fff' : (f > 0 ? ';fill:var(--on-haldi)' : '')}">${G.got} g</text></g>`;
+  }).join('');
+  return `<div class="thali${pr >= tg ? ' won' : ''}"><svg viewBox="0 0 320 320" role="img" aria-label="${pr} of ${tg} grams of protein">
+    <circle class="rim" cx="${C}" cy="${C}" r="157"/><circle class="trk" cx="${C}" cy="${C}" r="${R}"/>
+    <circle class="arc" cx="${C}" cy="${C}" r="${R}" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len * (1 - frac)).toFixed(1)}" transform="rotate(-90 ${C} ${C})"/>
+    <circle class="well" cx="${C}" cy="${C}" r="136"/>${kats}</svg>
+    <div class="c"><span class="big">${pr}</span><small>/ ${tg} ${t('ofprotein')}</small></div></div>`;
 }
 function garminCard(r, mine, diff) {
   const has = r.watch_at || r.hr_rest != null || r.sleep_min != null || r.kcal_burned != null;
@@ -527,7 +550,7 @@ function renderTogether() {
       strip += `<div>${DAYS[d.getDay()].slice(0, 2)}<i><s class="${pc >= 100 ? 'full' : ''}" style="height:${pc}%"></s></i>${logOf(m.id, d).gym ? '<u>gym</u>' : '&nbsp;'}</div>`; }
     for (let i = 0; i < 120; i++) { if (protein(m, addDays(d0, -i)) >= tg) streak++; else if (i > 0) break; }
     return `<div class="card"><h3>${esc(m.name)}${m.id === S.me.id ? ' (me)' : ''}</h3><p class="note" style="margin:0">${{lose:'Lose fat', gain:'Build muscle', maintain:'Stay fit'}[m.goal]}</p>
-      <div style="font-size:30px;font-weight:800;margin-top:8px">${v} <small style="font-size:14px;font-weight:400;color:var(--mut)">of ${tg} g</small></div>
+      <div class="big" style="font-size:36px;margin-top:8px">${v} <small style="font-family:Archivo;font-size:14px;font-weight:400;color:var(--mut)">of ${tg} g</small></div>
       <div class="bar"><s class="${pct >= 100 ? 'full' : ''}" style="width:${pct}%"></s></div>
       <p style="margin:0;font-size:14px">Water ${l.water / 4} of 3 L · ${(l.steps || 0).toLocaleString('en-IN')} steps · Gym ${l.gym ? 'done' : 'not yet'}${l.sleep_min != null ? ' · Slept ' + fmtSleep(l.sleep_min) : ''}${l.hr_rest != null ? ' · Resting HR ' + l.hr_rest : ''}</p>
       <div class="wk">${strip}</div>
@@ -537,8 +560,8 @@ function renderTogether() {
   const top = Math.max(1, ...steps.map(s => s[1]));
   app.innerHTML = `<section class="sec"><h2>${esc(S.hh.name)}</h2><div style="display:grid;gap:12px">${S.mates.map(card).join('')}</div>
    ${S.mates.length < 2 ? `<div class="lock" style="margin-top:12px"><h3>Add your family</h3><p>Share this code. They sign up, then enter it during setup or in Settings.</p><div class="code">${esc(S.hh.invite_code)}</div><button id="share" class="pri" style="width:100%;margin-top:10px">Share invite on WhatsApp</button></div>` : ''}
-   <p class="note">Bars show protein reached each day for the last 7 days. Yellow means the target was hit. Updates live.</p></section>
-   <section class="sec"><h2>${t('challenge')}</h2>${steps.map(([m, s], i) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${i === 0 && s > 0 ? '<b>1st</b> ' : ''}${esc(m.name)}</span><b>${s.toLocaleString('en-IN')}</b></div><div class="bar" style="margin:4px 0 0"><s class="${i === 0 && s > 0 ? 'full' : ''}" style="width:${Math.round(s / top * 100)}%"></s></div></div>`).join('')}
+   <p class="note">Bars show protein reached each day for the last 7 days. Green means the target was hit. Updates live.</p></section>
+   <section class="sec"><h2>${t('challenge')}</h2>${steps.map(([m, s], i) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${i === 0 && s > 0 ? '<b>1st</b> ' : ''}${esc(m.name)}</span><b>${s.toLocaleString('en-IN')}</b></div><div class="bar${i === 0 && s > 0 ? '' : ' q'}" style="margin:4px 0 0"><s style="width:${Math.round(s / top * 100)}%"></s></div></div>`).join('')}
    <p class="note">Steps come from Garmin Connect in the DalmaFit Android app, or type them on the Today screen.</p></section>
    <section class="sec"><h2>${t('family')}</h2>${S.deps.length ? `<div style="display:grid;gap:12px">${S.deps.map(depCard).join('')}</div>` : '<p class="note" style="margin:0">Add children and grandparents in Settings to get tiffin ideas and simple food rules for them. They are counted in the bazaar list.</p>'}
    <p class="note">General guidance, not medical advice. Follow your doctor's advice for BP, sugar or other conditions.</p></section>`;
@@ -638,9 +661,10 @@ function renderProgress() {
    <p class="note" style="margin:0 0 10px">${{gain:'Aim: waist steady or slowly down while lifts go up.', lose:'Aim: about 0.5 kg down each week.', maintain:'Aim: weight steady within 1 kg.'}[m.goal]} Weigh once a week, same morning, before breakfast.${ch !== null ? ` Change since ${esc(fmtD(L[0].day))}: <b>${ch > 0 ? '+' : ''}${ch} kg</b>.` : ''}</p>
    ${mine ? `<form id="pf" class="form3" style="align-items:end"><div><label for="pk">Weight kg</label><input id="pk" type="number" inputmode="decimal" step="0.1" min="30" max="250" required></div><div><label for="pw2">Waist inches</label><input id="pw2" type="number" inputmode="decimal" step="0.5" min="15" max="70"></div><button class="pri">Add</button></form>` : ''}
    <div class="fig"><svg id="pch"></svg></div>
-   ${L.slice().reverse().map(x => `<div class="li"><span>${esc(fmtD(x.day))}<small>${x.waist ? 'Waist ' + (+x.waist) + ' in' : ''}</small></span><b>${+x.kg} kg</b>${mine ? `<button class="x" data-pd="${x.id}">Remove</button>` : ''}</div>`).join('')}</section>
+   ${(() => { const row = x => `<div class="li"><span>${esc(fmtD(x.day))}<small>${x.waist ? 'Waist ' + (+x.waist) + ' in' : ''}</small></span><b>${+x.kg} kg</b>${mine ? `<button class="x" data-pd="${x.id}" aria-label="Remove ${esc(fmtD(x.day))}">Remove</button>` : ''}</div>`, R = L.slice().reverse();
+     return R.slice(0, 4).map(row).join('') + (R.length > 4 ? `<details class="more"><summary>Show all ${R.length} weigh-ins</summary>${R.slice(4).map(row).join('')}</details>` : ''); })()}</section>
    <section class="sec"><h2>${t('cheap')}: grams for ₹10</h2>
-   ${cp.map(([k, v]) => `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${esc(LANG === 'or' ? ING[k][1] : ING[k][0])} <small style="color:var(--mut)">${rs(priceOf(k))}/${ING[k][2]}</small></span><b>${v.toFixed(1)} g</b></div><div class="bar" style="margin:4px 0 0"><s class="${v === best ? 'full' : ''}" style="width:${Math.round(v / best * 100)}%"></s></div></div>`).join('')}
+   ${cp.map(([k, v]) => `<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${esc(LANG === 'or' ? ING[k][1] : ING[k][0])} <small style="color:var(--mut)">${rs(priceOf(k))}/${ING[k][2]}</small></span><b>${v.toFixed(1)} g</b></div><div class="bar q" style="margin:4px 0 0"><s class="${v === best ? 'full' : ''}" style="width:${Math.round(v / best * 100)}%"></s></div></div>`).join('')}
    <p class="note">At your local prices (edit in Settings). Soya chunks, chana, sattu, dal and eggs are the cheapest way to hit protein; paneer, chhena and whey cost the most per gram.</p></section>
    <section class="sec"><h2>Rules to remember</h2><ul style="margin:0;padding-left:20px;display:grid;gap:6px">${(RULES[m.goal] || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   bindSeg(); lineChart('pch', L.map(x => [x.day, +x.kg]), 'kg');
@@ -660,7 +684,7 @@ async function upgrade(plan) {
   if (error || data?.error) return toast(await fnErr(error, data));
   try { await loadScript('https://checkout.razorpay.com/v1/checkout.js'); } catch (_) { return toast('Could not load payment. Check internet.'); }
   const rz = new Razorpay({ key: data.key_id, subscription_id: data.subscription_id, name: APP, description: plan === 'yearly' ? `Pro yearly ₹${PRICE.yearly}` : `Pro monthly ₹${PRICE.monthly}`,
-    prefill: { email: data.email, name: data.name }, theme: { color: '#c8341f' },
+    prefill: { email: data.email, name: data.name }, theme: { color: '#2F3593' },
     handler: async r => { toast('Confirming payment…'); const v = await sb.functions.invoke('billing', { body: { action: 'verify', ...r } });
       if (v.error || v.data?.error) return toast(await fnErr(v.error, v.data)); await loadAll(); toast('Welcome to Pro'); location.hash = '#today'; render(); } });
   rz.open();
