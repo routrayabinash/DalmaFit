@@ -31,6 +31,9 @@ const DISHES = [
   { id:'soyakasa', g:['Lunch','Dinner'], d:'veg', t:'Soya chunk kasa, 30 g dry', o:'ସୋୟା କଷା, ୩୦ ଗ୍ରାମ', p:15, ing:[['soya', .03], ['veg', .05]] },
   { id:'soyakasa40', g:['Lunch','Dinner'], d:'veg', t:'Soya chunk kasa, 40 g dry', o:'ସୋୟା କଷା, ୪୦ ଗ୍ରାମ', p:20, ing:[['soya', .04], ['veg', .05]] },
   { id:'chhenatarkari', g:['Lunch','Dinner'], d:'veg', t:'Chhena tarkari, 100 g', o:'ଛେନା ତରକାରୀ, ୧୦୦ ଗ୍ରାମ', p:14, ing:[['chhena', .1], ['veg', .1]] },
+  { id:'andatarkari4', g:['Lunch','Dinner'], d:'egg', t:'Anda tarkari (4 eggs)', o:'ଅଣ୍ଡା ତରକାରୀ (୪ଟି)', p:24, ing:[['egg', 4], ['veg', .1]] },
+  { id:'soyakasa60', g:['Lunch','Dinner'], d:'veg', t:'Soya chunk kasa, 60 g dry', o:'ସୋୟା କଷା, ୬୦ ଗ୍ରାମ', p:30, ing:[['soya', .06], ['veg', .05]] },
+  { id:'chhenatarkari200', g:['Lunch','Dinner'], d:'veg', t:'Chhena tarkari, 200 g', o:'ଛେନା ତରକାରୀ, ୨୦୦ ଗ୍ରାମ', p:28, ing:[['chhena', .2], ['veg', .1]] },
   { id:'chhenatarkari50', g:['Lunch','Dinner'], d:'veg', t:'Chhena tarkari, 50 g', o:'ଛେନା ତରକାରୀ, ୫୦ ଗ୍ରାମ', p:7, ing:[['chhena', .05], ['veg', .1]] },
   { id:'chhenabesara', g:['Lunch','Dinner'], d:'veg', t:'Chhena besara, 100 g', o:'ଛେନା ବେସର, ୧୦୦ ଗ୍ରାମ', p:14, ing:[['chhena', .1]] },
   { id:'ghanta', g:['Lunch'], d:'veg', t:'Ghanta tarkari with chana, 1 big bowl', o:'ଘଣ୍ଟ ତରକାରୀ ଚଣା ସହ, ୧ ବଡ଼ ବାଟି', p:9, ing:[['chana', .03], ['veg', .2]] },
@@ -79,8 +82,12 @@ function dishDietsFor(item, member) {
 function swapOptions(item, member) {
   const diets = dishDietsFor(item, member), base = item.orig ? item.orig.p : item.p, tol = Math.max(4, Math.round(base * .35));
   const cur = item.t;
-  return DISHES.filter(x => x.g.includes(item.g) && diets.includes(x.d) && Math.abs(x.p - base) <= tol && x.t !== cur)
-    .sort((a, b) => (diets.indexOf(a.d) - diets.indexOf(b.d)) || Math.abs(a.p - base) - Math.abs(b.p - base)).slice(0, 8);
+  const all = DISHES.filter(x => x.g.includes(item.g) && diets.includes(x.d) && Math.abs(x.p - base) <= tol && x.t !== cur)
+    .sort((a, b) => (diets.indexOf(a.d) - diets.indexOf(b.d)) || Math.abs(a.p - base) - Math.abs(b.p - base));
+  // Keep room for a few lighter-diet choices (egg or veg on a fish day), so there is always a no-meat option.
+  const own = all.filter(x => x.d === diets[0]), other = all.filter(x => x.d !== diets[0]);
+  const pick = [...own.slice(0, 8 - Math.min(3, other.length)), ...other.slice(0, 3)];
+  return pick.length < 8 ? all.slice(0, 8) : pick;
 }
 // Returns a new plan with the item swapped (same id, meal time and day rule), keeping the original to go back to.
 function applySwap(plan, itemId, dish) {

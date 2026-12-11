@@ -51,7 +51,8 @@ const WARMUP = [
 const MOVE_DAYS = { 0:'rest', 1:'strength', 2:'cardio', 3:'strength', 4:'cardio', 5:'strength', 6:'cardio' };
 const MOVE_ORDER = { strength:['squat', 'push', 'glute', 'core', 'back'], cardio:['cardio', 'core', 'back', 'glute', 'push'] };
 
-const moveLogName = mv => mv.n + (mv.secs ? ' (seconds)' : '');
+// Home moves get their own names in the log, so a gym 'Squat' with a barbell never counts as a home move.
+const moveLogName = mv => mv.n + (mv.secs ? ' (home, seconds)' : ' (home)');
 const moveAmount = mv => mv.secs || mv.reps;
 const moveUnit = (mv, lang) => (mv.secs ? (lang === 'or' ? 'ସେକେଣ୍ଡ' : 's') : (lang === 'or' ? 'ଥର' : 'reps')) + (mv.side ? (lang === 'or' ? ' ପ୍ରତି ପାର୍ଶ୍ୱ' : ' each side') : '');
 

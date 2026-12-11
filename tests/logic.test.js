@@ -101,5 +101,7 @@ test('two good days move you up one level; one day or missed reps do not', () =>
   assert.equal(M.moveLevel(m, 'push', [{ exercise:name, day:'2026-12-01', reps:12 }, { exercise:name, day:'2026-12-03', reps:12 }], { push:-1 }), 1, 'too hard steps back');
   assert.equal(M.moveLevel(m, 'push', [], { push: 9 }), M.moveCap(m, 'push'), 'never past the cap');
   const plank = M.MOVE_FAMILIES.core.moves[2];
-  assert.equal(M.moveLogName(plank), 'Plank (seconds)', 'timed moves log like the gym log does');
+  assert.equal(M.moveLogName(plank), 'Plank (home, seconds)');
+  assert.equal(M.moveLogName(M.MOVE_FAMILIES.squat.moves[2]), 'Squat (home)', 'a gym squat never counts as a home move');
+  assert.equal(M.moveLevel(m, 'squat', [{ exercise:'Squat', day:'2026-12-01', reps:12, weight:60 }, { exercise:'Squat', day:'2026-12-03', reps:12, weight:60 }], {}), 1);
 });
