@@ -514,7 +514,7 @@ function thali(m, d, r, pl, groups, pr, tg) {
     const a = -Math.PI / 2 + k * 2 * Math.PI / n, x = C + 100 * Math.cos(a), y = C + 100 * Math.sin(a), f = Math.min(G.got / G.max, 1), full = G.got >= G.max;
     const lab = (KS[G.gn] || [G.gn, G.gn])[LANG === 'or' ? 1 : 0];
     return `<g><title>${esc(t(G.gn))}: ${G.got} g</title><circle class="kat" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="30"/><circle class="fill${full ? ' full' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(26 * Math.sqrt(f)).toFixed(1)}"/>
-      <text class="kl" x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}"${full ? ' style="fill:#fff"' : ''}>${esc(lab)}</text><text class="kl" x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" style="font-weight:800;font-size:13px${full ? ';fill:#fff' : (f > 0 ? ';fill:var(--on-haldi)' : '')}">${G.got} g</text></g>`;
+      <text class="kl" x="${x.toFixed(1)}" y="${(y - 3).toFixed(1)}"${full ? ' style="fill:var(--on-saga)"' : ''}>${esc(lab)}</text><text class="kl" x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" style="font-weight:800;font-size:13px${full ? ';fill:var(--on-saga)' : (f > 0 ? ';fill:var(--on-haldi)' : '')}">${G.got} g</text></g>`;
   }).join('');
   return `<div class="thali${pr >= tg ? ' won' : ''}"><svg viewBox="0 0 320 320" role="img" aria-label="${pr} of ${tg} grams of protein">
     <circle class="rim" cx="${C}" cy="${C}" r="157"/><circle class="trk" cx="${C}" cy="${C}" r="${R}"/>
@@ -696,7 +696,7 @@ function renderUpgrade() {
   app.innerHTML = `<section class="sec"><h2>${APP} Pro</h2><p style="margin:0 0 12px">${status}</p>
    <ul style="margin:0 0 16px;padding-left:20px;display:grid;gap:4px"><li>Up to 6 family members, plus kids and elders</li><li>Together view, streaks and the family step challenge</li><li>Morning notification with the thali plan and bazaar list</li><li>Bazaar list shared live, with your weekly food budget in ₹</li><li>Workout log with progress charts</li><li>Edit your thali and targets</li><li>Unlimited history</li></ul>
    ${paid() ? (['cancel_at_end','cancelled'].includes(S.hh.rzp_status) ? '' : `<button id="cxl" style="width:100%">${S.confirm === 'cxl' ? 'Tap again to cancel at the end of this period' : 'Cancel subscription'}</button>`) :
-   `<div class="plans"><button data-plan="monthly"><span>Monthly</span><b>₹${PRICE.monthly}</b><small>per month</small></button><button data-plan="yearly" class="pri"><span>Yearly</span><b>₹${PRICE.yearly}</b><small style="color:#fff">₹${Math.round(PRICE.yearly / 12)}/month · save 44%</small></button></div>
+   `<div class="plans"><button data-plan="monthly"><span>Monthly</span><b>₹${PRICE.monthly}</b><small>per month</small></button><button data-plan="yearly" class="pri"><span>Yearly</span><b>₹${PRICE.yearly}</b><small style="color:var(--on-haldi)">₹${Math.round(PRICE.yearly / 12)}/month · save 44%</small></button></div>
    <p class="note">Pay by UPI Autopay, card or netbanking through Razorpay. Cancel any time; Pro stays until the paid period ends. One subscription covers your whole family. <a href="../refund.html">Refund policy</a></p>`}</section>`;
   app.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => upgrade(b.dataset.plan));
   const cx = document.getElementById('cxl');
@@ -784,7 +784,7 @@ async function renderSettings() {
     : `<p class="note" style="margin:0">Automatic Garmin sync works in the DalmaFit Android app. <a href="${APK_URL}" target="_blank" rel="noopener">Download the app</a>, sign in with the same email, then connect Garmin here.</p>`}</section>
   ${NATIVE ? '' : `<section class="sec"><h2>Install on your phone</h2><p class="note" style="margin:0 0 10px">${standalone() ? 'Installed. Open it from your home screen.' : isIOS() ? 'In Safari tap Share, then "Add to Home Screen".' : 'Tap the button, or open the browser menu and choose "Install app".'}</p>${!standalone() && !isIOS() ? '<button id="inst2" style="width:100%">Install app</button>' : ''}</section>`}
   <section class="sec"><button id="so" style="width:100%">Sign out</button>
-   <button id="del" style="width:100%;margin-top:8px;color:var(--red)">${S.confirm === 'del' ? 'Tap again: delete my account and data forever' : 'Delete my account'}</button>
+   <button id="del" style="width:100%;margin-top:8px;color:var(--error)">${S.confirm === 'del' ? 'Tap again: delete my account and data forever' : 'Delete my account'}</button>
    <p class="note"><a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a> · <a href="../refund.html">Refunds</a> · <a href="../contact.html">Contact</a></p></section>`;
   const $ = id => document.getElementById(id);
   bindLang();

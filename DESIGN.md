@@ -20,14 +20,15 @@ Every color has one job. Values are `light / dark`.
 | `--haldi` | `#FFC21A` | Primary action (buttons), today's progress arc, active tab. Text on it is always `--on-haldi` |
 | `--on-haldi` | `#191C3F` | Text and icons on turmeric |
 | `--haldi-soft` | `#FFF1C7 / #3A3424` | Selected rows, active tab pill, ticked meals |
-| `--saga` | `#0B8F5E / #34D399` | Success only: target hit, meal ticked, best value |
-| `--alta` | `#E2336B / #FF6B95` | The streak and Pro. Nothing else |
+| `--saga` | `#087A50 / #34D399` | Success only: target hit, meal ticked, best value |
+| `--on-saga` | `#FFFFFF / #10122A` | Text on a filled `--saga` shape (full katori) |
+| `--alta` | `#C42358 / #FF6B95` | The streak and Pro. Nothing else |
 | `--water` | `#2F80ED / #60A5FA` | Water glasses only |
 | `--kansa` | `#B98A2E / #D9A441` | Thali rim and katori edges |
 | `--error` | `#C62828 / #FF8A80` | Errors only |
 
 Rules: a missed day is never red. It is `--sunk`, with height showing how close it was.
-Contrast: `--ink` and `--mut` pass 4.5:1 on `--bg` and `--surface` in both modes; `--on-haldi` on `--haldi` is 10:1.
+Contrast: `--ink` and `--mut` pass 4.5:1 on `--bg` and `--surface` in both modes; `--on-haldi` on `--haldi` is 10:1. `--saga` and `--alta` pass 4.5:1 as text on `--bg` and `--surface`. Never put white text on `--haldi` (1.6:1).
 
 ## Typography
 
