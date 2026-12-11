@@ -248,31 +248,73 @@ function editLog(fn) {
 
 
 // ================= watch sync (DalmaFit Android app + Health Connect) =================
-// The Garmin Connect app writes watch data to Android Health Connect. The native app reads
-// only records whose source is Garmin Connect (phone step counter and other apps are ignored)
-// and saves today's totals to the day log.
+// Watch apps (Garmin Connect, Samsung Health, Fitbit, Zepp, Mi Fitness and others) write their
+// data to Android Health Connect. The native app reads only records from the watch app the
+// person picked (the phone's own step counter and other apps are ignored, so nothing is counted
+// twice) and saves today's totals to the day log.
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const HC = NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.Health : null;
 const HC_READ = ['steps', 'totalCalories', 'restingHeartRate', 'heartRate', 'sleep', 'weight'];
-const APK_URL = 'https://github.com/routrayabinash/DalmaFit/releases/latest';
+const APK_URL = 'https://github.com/routrayabinash/DalmaFit/releases/latest/download/DalmaFit.apk';
+// ids: parts of the Android package name or app name that Health Connect reports as the source
+const WATCHES = [
+  { k: 'garmin', n: 'Garmin', app: 'Garmin Connect', ids: ['garmin'] },
+  { k: 'samsung', n: 'Samsung Galaxy Watch', app: 'Samsung Health', ids: ['shealth', 'samsung'] },
+  { k: 'fitbit', n: 'Fitbit or Pixel Watch', app: 'Fitbit', ids: ['fitbit'] },
+  { k: 'amazfit', n: 'Amazfit', app: 'Zepp', ids: ['zepp', 'huami'] },
+  { k: 'xiaomi', n: 'Xiaomi or Redmi', app: 'Mi Fitness', ids: ['com.mi.health', 'xiaomi', 'mi fitness'] },
+  { k: 'oneplus', n: 'OnePlus, Oppo or Realme', app: 'OHealth', ids: ['heytap', 'oplus', 'oneplus', 'realme'] },
+  { k: 'noise', n: 'Noise', app: 'NoiseFit', ids: ['noisefit'] },
+  { k: 'withings', n: 'Withings', app: 'Withings', ids: ['withings'] },
+  { k: 'polar', n: 'Polar', app: 'Polar Flow', ids: ['polar'] },
+  { k: 'coros', n: 'Coros', app: 'Coros', ids: ['coros'] },
+  { k: 'suunto', n: 'Suunto', app: 'Suunto', ids: ['suunto'] },
+  { k: 'oura', n: 'Oura Ring', app: 'Oura', ids: ['oura'] },
+  { k: 'whoop', n: 'Whoop', app: 'Whoop', ids: ['whoop'] },
+  { k: 'gfit', n: 'Google Fit', app: 'Google Fit', ids: ['com.google.android.apps.fitness', 'google fit'] },
+];
+const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+const watchSrc = () => lsGet('df-watch-src') || 'garmin'; // older installs only had Garmin
+const knownWatch = k => WATCHES.find(w => w.k === k);
+const watchName = () => { const w = knownWatch(watchSrc()); return w ? w.n : (lsGet('df-watch-name') || 'your watch'); };
+const srcText = x => [x.sourceId, x.sourceName].filter(Boolean).map(v => String(v).toLowerCase());
+const fromWatch = (x, src) => {
+  if (src.startsWith('id:')) return x.sourceId === src.slice(3);
+  const w = knownWatch(src); return !!w && srcText(x).some(v => w.ids.some(id => v.includes(id)));
+};
 const watchOn = () => { try { return localStorage.getItem('df-watch') === '1'; } catch (_) { return false; } };
 let watchBusy = false, watchLast = 0;
-const GARMIN = 'com.garmin.android.apps.connectmobile';
-const isGarmin = x => [x.sourceId, x.sourceName].some(v => v && String(v).toLowerCase().includes('garmin'));
-async function garminSamples(type, from, to, limit) {
+async function watchSamples(type, from, to, limit) {
   const r = await HC.readSamples({ dataType: type, startDate: from.toISOString(), endDate: to.toISOString(), limit: limit || 2000, ascending: false });
-  return (r.samples || []).filter(isGarmin);
+  const src = watchSrc();
+  return (r.samples || []).filter(x => fromWatch(x, src));
+}
+// every app that wrote steps, sleep or heart rate in the last week, known watches first
+async function watchSources() {
+  const to = new Date(), from = addDays(today(), -7), seen = new Map();
+  for (const type of ['steps', 'sleep', 'heartRate']) {
+    let xs = [];
+    try { xs = (await HC.readSamples({ dataType: type, startDate: from.toISOString(), endDate: to.toISOString(), limit: 3000, ascending: false })).samples || []; } catch (_) {}
+    for (const x of xs) {
+      if (!x.sourceId && !x.sourceName) continue;
+      const w = WATCHES.find(w => fromWatch(x, w.k));
+      const k = w ? w.k : 'id:' + x.sourceId;
+      if (!seen.has(k)) seen.set(k, { k, n: w ? w.n : (x.sourceName || x.sourceId) });
+    }
+  }
+  return [...seen.values()].sort((a, b) => (knownWatch(b.k) ? 1 : 0) - (knownWatch(a.k) ? 1 : 0));
 }
 async function hcSum(type, from, to) {
-  const xs = await garminSamples(type, from, to, 5000);
+  const xs = await watchSamples(type, from, to, 5000);
   return xs.length ? Math.round(xs.reduce((s, x) => s + (+x.value || 0), 0)) : null;
 }
 async function hcLatest(type, from, to) {
-  const xs = await garminSamples(type, from, to, 200);
+  const xs = await watchSamples(type, from, to, 200);
   return xs.length ? +xs[0].value : null;
 }
 async function hcSleep(from, to) {
-  const r = { samples: await garminSamples('sleep', from, to, 200) };
+  const r = { samples: await watchSamples('sleep', from, to, 200) };
   const notSleep = st => st === 'awake' || st === 'inBed';
   let min = 0;
   for (const x of r.samples || []) {
@@ -283,12 +325,25 @@ async function hcSleep(from, to) {
 }
 async function watchConnect() {
   if (!HC) return;
+  const pick = (document.getElementById('wsel') || {}).value || watchSrc();
   const a = await HC.isAvailable().catch(() => ({ available: false }));
   if (!a.available) { toast('Install or update Health Connect from the Play Store first'); return; }
   const st = await HC.requestAuthorization({ read: HC_READ }).catch(() => null);
   if (!st || !(st.readAuthorized || []).length) { toast('No access given. Tap Connect again to allow it.'); return; }
-  try { localStorage.setItem('df-watch', '1'); } catch (_) {}
+  if (pick === 'other') { lsSet('df-watch', '1'); await watchFind(); return; }
+  lsSet('df-watch-src', pick); lsSet('df-watch-name', null); lsSet('df-watch', '1');
   await watchSync(true); render();
+}
+async function watchFind() {
+  if (!HC) return;
+  toast('Looking for watch data…');
+  S.watchFound = await watchSources();
+  if (!S.watchFound.length) toast('No watch data yet. Open your watch app so it syncs, then tap Find again.');
+  render();
+}
+async function watchUse(k, n) {
+  lsSet('df-watch-src', k); lsSet('df-watch-name', knownWatch(k) ? null : n); lsSet('df-watch', '1');
+  S.watchFound = null; await watchSync(true); render();
 }
 async function watchSync(loud) {
   if (!HC || !watchOn() || !S.me || watchBusy) return;
@@ -302,7 +357,7 @@ async function watchSync(loud) {
   await safe('sleep_min', () => hcSleep(eve, noon < now ? noon : now));
   let kg = null; try { kg = await hcLatest('weight', addDays(mid, -1), now); } catch (_) {}
   const k = S.me.id + '|' + key(mid), o = S.logs[k], l = o ? { ...o, meals:[...o.meals], extras:[...o.extras] } : blank();
-  if (!v.steps && (l.steps || 0) > 0) delete v.steps; // keep a typed number if Garmin has not synced yet today
+  if (!v.steps && (l.steps || 0) > 0) delete v.steps; // keep a typed number if the watch has not synced yet today
   Object.assign(l, v, { watch_at: now.toISOString() }); S.logs[k] = l;
   const { error } = await sb.from('day_logs').upsert({ user_id: S.me.id, day: key(mid), meals: l.meals, extras: l.extras, water: l.water, gym: l.gym, steps: l.steps || 0,
     hr_rest: l.hr_rest ?? null, sleep_min: l.sleep_min ?? null, kcal_burned: l.kcal_burned ?? null, watch_at: l.watch_at, updated_at: now.toISOString() });
@@ -311,7 +366,8 @@ async function watchSync(loud) {
     if (data) S.weights = [...S.weights.filter(x => !(x.user_id === S.me.id && x.day === key(mid))), ...data];
   }
   watchBusy = false;
-  if (loud) toast(error ? 'Garmin sync failed. Check internet.' : Object.keys(v).length ? 'Garmin synced' : 'No Garmin data yet today. Open Garmin Connect to sync your watch, then try again.');
+  const wa = (knownWatch(watchSrc()) || {}).app || 'your watch app';
+  if (loud) toast(error ? 'Watch sync failed. Check internet.' : Object.keys(v).length ? watchName() + ' synced' : `No watch data yet today. Open ${wa} so your watch syncs, then try again.`);
   if (!error && ['today', 'together', 'progress'].includes(route())) render();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') watchSync(false); });
@@ -338,7 +394,7 @@ function badgesOf(m) {
     ['💧', 'Hydrated', '3 L of water on 5 days', cnt(x => (x.water || 0) >= 12) >= 5],
     ['🏋️', 'Gym regular', '12 gym days in 30', cnt(x => x.gym && x.day >= d30) >= 12],
     ['😴', 'Slept well', '7 h sleep on 5 nights', cnt(x => (x.sleep_min || 0) >= 420) >= 5],
-    ['⌚', 'Garmin linked', 'First sync from Garmin', cnt(x => !!x.watch_at) > 0],
+    ['⌚', 'Watch linked', 'First sync from a watch', cnt(x => !!x.watch_at) > 0],
   ];
 }
 function streakChip() {
@@ -533,11 +589,23 @@ function thali(m, d, r, pl, groups, pr, tg) {
     <circle class="well" cx="${C}" cy="${C}" r="136"/>${kats}</svg>
     <div class="c"><span class="big">${pr}</span><small>/ ${tg} ${t('ofprotein')}</small></div></div>`;
 }
+const watchHow = w => w ? `One-time setup: in the ${w.app} app, turn on sharing with Health Connect. Then tap Connect and allow DalmaFit to read the data.`
+  : 'One-time setup: in your watch app, turn on sharing with Health Connect. Then tap Connect, allow DalmaFit to read the data, and pick your watch from the list.';
+function watchSettings() {
+  if (!NATIVE) return `<p class="note" style="margin:0">Steps, sleep and heart rate fill in on their own in the DalmaFit Android app, from Garmin, Samsung Galaxy Watch, Fitbit, Pixel Watch, Amazfit, Xiaomi, OnePlus, Noise and other watches that share with Health Connect. <a href="${APK_URL}" rel="noopener">Download the Android app</a>, sign in with the same email, then connect your watch here.</p>
+    <p class="note">Apple Watch needs an iPhone app, which DalmaFit doesn't have yet. On an iPhone you can type your steps on the Today screen.</p>`;
+  const found = S.watchFound && S.watchFound.length ? `<p class="note" style="margin:12px 0 6px">Apps sharing data on this phone. Pick your watch:</p>${S.watchFound.map(f => `<div class="li"><span>${esc(f.n)}</span><button data-wuse="${esc(f.k)}" data-wn="${esc(f.n)}">Use</button></div>`).join('')}` : '';
+  if (watchOn()) return `<p class="note" style="margin:0 0 10px">Connected to ${esc(watchName())}. DalmaFit reads steps, sleep, resting heart rate, calories burned and weight each time you open the app.</p>
+    <div class="row"><button id="gsync2" class="pri">Sync now</button><button id="gfind">Change watch</button><button id="gperm">Manage access</button><button id="goff">Disconnect</button></div>${found}`;
+  const cur = watchSrc();
+  return `<label for="wsel">Your watch</label><select id="wsel">${WATCHES.map(w => `<option value="${w.k}"${w.k === cur ? ' selected' : ''}>${esc(w.n)}</option>`).join('')}<option value="other">Another watch</option></select>
+    <p id="whow" class="note" style="margin:8px 0 10px">${watchHow(knownWatch(cur))}</p><button id="gconn" class="pri" style="width:100%">Connect watch</button>${found}`;
+}
 function garminCard(r, mine, diff) {
   const has = r.watch_at || r.hr_rest != null || r.sleep_min != null || r.kcal_burned != null;
   if (!has && !(mine && diff === 0)) return '';
-  if (!has && !(NATIVE && watchOn())) return `<div class="gcard"><b>Garmin</b><p class="note" style="margin:4px 0 0">${NATIVE ? '<a href="#settings">Connect Garmin Connect</a> to fill steps, sleep and heart rate on their own.' : `Get the <a href="${APK_URL}" target="_blank" rel="noopener">DalmaFit Android app</a> to fill steps, sleep and heart rate from Garmin Connect on their own.`}</p></div>`;
-  return `<div class="gcard"><div class="row" style="justify-content:space-between"><b>From Garmin</b><small>${r.watch_at ? 'Synced ' + agoText(r.watch_at) : 'Not synced yet'}</small></div>
+  if (!has && !(NATIVE && watchOn())) return `<div class="gcard"><b>Smartwatch</b><p class="note" style="margin:4px 0 0">${NATIVE ? '<a href="#settings">Connect your watch</a> to fill steps, sleep and heart rate on their own.' : `Get the <a href="${APK_URL}" rel="noopener">DalmaFit Android app</a> to fill steps, sleep and heart rate from Garmin, Samsung, Fitbit, Amazfit, Noise and other watches on their own.`}</p></div>`;
+  return `<div class="gcard"><div class="row" style="justify-content:space-between"><b>${mine && NATIVE && watchOn() ? 'From ' + esc(watchName()) : 'From the watch'}</b><small>${r.watch_at ? 'Synced ' + agoText(r.watch_at) : 'Not synced yet'}</small></div>
     <div class="gk"><div><span>Steps</span><b>${(r.steps || 0).toLocaleString('en-IN')}</b></div><div><span>Sleep</span><b>${fmtSleep(r.sleep_min)}</b></div><div><span>Resting HR</span><b>${r.hr_rest ?? '–'}</b></div><div><span>Burned</span><b>${r.kcal_burned != null ? (+r.kcal_burned).toLocaleString('en-IN') : '–'}</b></div></div>
     ${mine && diff === 0 && NATIVE && watchOn() ? '<button id="gsync" style="width:100%;margin-top:10px">Sync now</button>' : ''}</div>`;
 }
@@ -573,7 +641,7 @@ function renderTogether() {
    ${S.mates.length < 2 ? `<div class="lock" style="margin-top:12px"><h3>Add your family</h3><p>Share this code. They sign up, then enter it during setup or in Settings.</p><div class="code">${esc(S.hh.invite_code)}</div><button id="share" class="pri" style="width:100%;margin-top:10px">Share invite on WhatsApp</button></div>` : ''}
    <p class="note">Bars show protein reached each day for the last 7 days. Green means the target was hit. Updates live.</p></section>
    <section class="sec"><h2>${t('challenge')}</h2>${steps.map(([m, s], i) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${i === 0 && s > 0 ? '<b>1st</b> ' : ''}${esc(m.name)}</span><b>${s.toLocaleString('en-IN')}</b></div><div class="bar${i === 0 && s > 0 ? '' : ' q'}" style="margin:4px 0 0"><s style="width:${Math.round(s / top * 100)}%"></s></div></div>`).join('')}
-   <p class="note">Steps come from Garmin Connect in the DalmaFit Android app, or type them on the Today screen.</p></section>
+   <p class="note">Steps come from a connected watch in the DalmaFit Android app, or type them on the Today screen.</p></section>
    <section class="sec"><h2>${t('family')}</h2>${S.deps.length ? `<div style="display:grid;gap:12px">${S.deps.map(depCard).join('')}</div>` : '<p class="note" style="margin:0">Add children and grandparents in Settings to get tiffin ideas and simple food rules for them. They are counted in the bazaar list.</p>'}
    <p class="note">General guidance, not medical advice. Follow your doctor's advice for BP, sugar or other conditions.</p></section>`;
   const sh = document.getElementById('share'); if (sh) sh.onclick = shareInvite;
@@ -904,10 +972,7 @@ async function renderSettings() {
    ${pro ? `<p class="note">Invite code (up to 6 members with phones):</p><div class="code">${esc(hh.invite_code)}</div><button id="share" class="pri" style="width:100%;margin-top:8px">Share invite on WhatsApp</button>` : '<p class="note">Adding family members needs Pro. <a href="#upgrade">See Pro</a></p>'}
    <form id="jf" class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><label for="jc">Join another household with a code</label><input id="jc" maxlength="6" style="text-transform:uppercase"></div><button style="align-self:end">Join</button></form>
    ${!owner ? `<button id="leave" style="width:100%;margin-top:8px">${S.confirm === 'leave' ? 'Tap again to leave' : 'Leave this household'}</button>` : ''}</section>
-  <section class="sec"><h2>Garmin</h2>${NATIVE ? (watchOn()
-      ? `<p class="note" style="margin:0 0 10px">Connected. DalmaFit reads steps, sleep, resting heart rate, calories burned and weight from Garmin Connect each time you open the app.</p><div class="row"><button id="gsync2" class="pri">Sync now</button><button id="gperm">Manage access</button><button id="goff">Disconnect</button></div>`
-      : `<p class="note" style="margin:0 0 10px">One-time setup: in the Garmin Connect app, open More, Settings, Health Connect, and turn sharing on. Then tap below and allow DalmaFit to read the data.</p><button id="gconn" class="pri" style="width:100%">Connect Garmin Connect</button>`)
-    : `<p class="note" style="margin:0">Automatic Garmin sync works in the DalmaFit Android app. <a href="${APK_URL}" target="_blank" rel="noopener">Download the app</a>, sign in with the same email, then connect Garmin here.</p>`}</section>
+  <section class="sec"><h2>Smartwatch</h2>${watchSettings()}</section>
   ${NATIVE ? '' : `<section class="sec"><h2>Install on your phone</h2><p class="note" style="margin:0 0 10px">${standalone() ? 'Installed. Open it from your home screen.' : isIOS() ? 'In Safari tap Share, then "Add to Home Screen".' : 'Tap the button, or open the browser menu and choose "Install app".'}</p>${!standalone() && !isIOS() ? '<button id="inst2" style="width:100%">Install app</button>' : ''}</section>`}
   <section class="sec"><button id="so" style="width:100%">Sign out</button>
    <button id="del" style="width:100%;margin-top:8px;color:var(--error)">${S.confirm === 'del' ? 'Tap again: delete my account and data forever' : 'Delete my account'}</button>
@@ -934,9 +999,12 @@ async function renderSettings() {
     const { error } = await sb.from('members').update({ plan, protein: +$('tg').value || me.protein }).eq('id', me.id); toast(error ? 'Not saved' : 'Thali saved'); await loadAll(); };
   if ($('pon')) $('pon').onclick = enablePush;
   if ($('gconn')) $('gconn').onclick = watchConnect;
+  if ($('wsel')) $('wsel').onchange = () => { const w = knownWatch($('wsel').value), h = $('whow'); if (h) h.textContent = watchHow(w); };
+  if ($('gfind')) $('gfind').onclick = watchFind;
+  app.querySelectorAll('[data-wuse]').forEach(b => b.onclick = () => watchUse(b.dataset.wuse, b.dataset.wn));
   if ($('gsync2')) $('gsync2').onclick = () => watchSync(true);
   if ($('gperm')) $('gperm').onclick = () => HC.openHealthConnectSettings().catch(() => toast('Open Health Connect from your phone settings'));
-  if ($('goff')) $('goff').onclick = () => { try { localStorage.removeItem('df-watch'); } catch (_) {} toast('Garmin disconnected'); render(); };
+  if ($('goff')) $('goff').onclick = () => { lsSet('df-watch', null); S.watchFound = null; toast('Watch disconnected'); render(); };
   if ($('ptest') && NATIVE) $('ptest').onclick = async () => { const L = LN(); if (!L) return; await L.schedule({ notifications: [{ id: 2, title: 'DalmaFit test', body: morningBody(), schedule: { at: new Date(Date.now() + 5000) } }] }); toast('Test arrives in 5 seconds'); };
   else if ($('ptest')) $('ptest').onclick = async () => { toast('Sending…'); const { data, error } = await sb.functions.invoke('notify', { body: { test: true } });
     toast(error ? 'Could not send' : data.devices ? 'Sent. Check your notifications.' : 'Turn on notifications first'); };

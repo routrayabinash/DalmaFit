@@ -105,3 +105,22 @@ test('two good days move you up one level; one day or missed reps do not', () =>
   assert.equal(M.moveLogName(M.MOVE_FAMILIES.squat.moves[2]), 'Squat (home)', 'a gym squat never counts as a home move');
   assert.equal(M.moveLevel(m, 'squat', [{ exercise:'Squat', day:'2026-12-01', reps:12, weight:60 }, { exercise:'Squat', day:'2026-12-03', reps:12, weight:60 }], {}), 1);
 });
+
+test('watch sync reads only the picked watch app', () => {
+  const block = src.slice(src.indexOf('// ids: parts of the Android package'), src.indexOf('async function watchSamples'));
+  const W = new Function('let store = {}; const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };'
+    + block + 'return { WATCHES, fromWatch, watchSrc, lsSet };')();
+  const rec = (id, name) => ({ sourceId: id, sourceName: name });
+  assert.equal(W.watchSrc(), 'garmin');
+  assert.ok(W.fromWatch(rec('com.garmin.android.apps.connectmobile'), 'garmin'));
+  assert.ok(W.fromWatch(rec('com.sec.android.app.shealth', 'Samsung Health'), 'samsung'));
+  assert.ok(W.fromWatch(rec('com.fitbit.FitbitMobile'), 'fitbit'));
+  assert.ok(W.fromWatch(rec('com.huami.watch.hmwatchmanager', 'Zepp'), 'amazfit'));
+  assert.ok(W.fromWatch(rec('com.noisefit'), 'noise'));
+  assert.ok(!W.fromWatch(rec('com.google.android.apps.fitness'), 'garmin'));
+  assert.ok(!W.fromWatch(rec('android'), 'samsung'));
+  assert.ok(W.fromWatch(rec('com.boat.crest'), 'id:com.boat.crest'));
+  assert.ok(!W.fromWatch(rec('com.boat.crest2'), 'id:com.boat.crest'));
+  W.lsSet('df-watch-src', 'fitbit'); assert.equal(W.watchSrc(), 'fitbit');
+  assert.equal(new Set(W.WATCHES.map(w => w.k)).size, W.WATCHES.length);
+});
