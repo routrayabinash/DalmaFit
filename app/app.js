@@ -314,7 +314,67 @@ async function watchSync(loud) {
   if (loud) toast(error ? 'Garmin sync failed. Check internet.' : Object.keys(v).length ? 'Garmin synced' : 'No Garmin data yet today. Open Garmin Connect to sync your watch, then try again.');
   if (!error && ['today', 'together', 'progress'].includes(route())) render();
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') watchSync(false); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { watchSync(false); webWatchSync(false); } });
+
+// ================= watch sync for the web app (Garmin Connect, Fitbit or Pixel Watch) =================
+// The 'watch' function holds the link: it signs in to Garmin or Google once, keeps the tokens
+// encrypted on the server, and copies steps, sleep, resting heart rate and calories into day_logs.
+const WN = { garmin: 'Garmin', google: 'Fitbit or Pixel Watch' };
+const WW = { ready: null, link: null, busy: false, last: 0 };
+const wLink = () => { try { return localStorage.getItem('df-wlink') || ''; } catch (_) { return ''; } };
+const wSetLink = p => { try { p ? localStorage.setItem('df-wlink', p) : localStorage.removeItem('df-wlink'); } catch (_) {} };
+async function webWatchStatus() {
+  if (NATIVE || !S.me) return;
+  const { data, error } = await sb.functions.invoke('watch', { body: { action: 'status' } });
+  if (error || data?.error) { WW.ready = WW.ready || { garmin: false, google: false }; return; }
+  const links = data.links || [];
+  WW.ready = data.ready || { garmin: false, google: false };
+  WW.link = links.find(x => x.status === 'linked') || links[0] || null;
+  wSetLink(WW.link && WW.link.status === 'linked' ? WW.link.provider : '');
+}
+async function webWatchStart(p) {
+  toast('Opening ' + WN[p] + '…');
+  const { data, error } = await sb.functions.invoke('watch', { body: { action: 'start', provider: p, return_to: location.origin + location.pathname } });
+  if (error || data?.error || !data?.url) return toast(await fnErr(error, data));
+  location.href = data.url;
+}
+async function webWatchSync(loud) {
+  if (NATIVE || !S.me || WW.busy || !wLink()) return;
+  if (!loud && Date.now() - WW.last < 10 * 6e4) return;
+  WW.busy = true; WW.last = Date.now();
+  const { data, error } = await sb.functions.invoke('watch', { body: { action: 'sync', force: !!loud, days: 2, tz: -new Date().getTimezoneOffset() } });
+  WW.busy = false;
+  if (error || data?.error) {
+    if (['not_linked', 'expired'].includes(data?.code)) { await webWatchStatus(); if (route() === 'settings') render(); }
+    if (loud) toast(await fnErr(error, data)); return;
+  }
+  for (const r of data.rows || []) { const k = S.me.id + '|' + r.day, o = S.logs[k] || blank(); S.logs[k] = { ...o, ...r, watch_at: data.at }; }
+  if (WW.link) WW.link.last_sync = data.at;
+  if (loud) toast((data.rows || []).length ? WN[data.provider] + ' synced' : 'Nothing new yet. Sync your watch in its phone app, then try again.');
+  if (['today', 'together', 'progress', 'settings'].includes(route())) render();
+}
+// Coming back from Garmin or Google: say how it went, then tidy the address bar.
+function webWatchReturn() {
+  const q = new URLSearchParams(location.search), w = q.get('w'), p = q.get('p');
+  if (!w) return;
+  history.replaceState(null, '', location.pathname + (location.hash || '#settings'));
+  const n = WN[p] || 'your watch';
+  if (w === 'ok') wSetLink(p);
+  const msg = { ok: n + ' connected', cancelled: 'Connecting was cancelled', noaccess: 'Tick the health boxes so DalmaFit can read your watch, then try again',
+    notlinked: 'Link your Google account in the Fitbit app first, then connect again', error: 'Could not connect ' + n + '. Try again.' }[w];
+  if (msg) setTimeout(() => toast(msg), 800);
+}
+function webWatchSection() {
+  const R = WW.ready, L = WW.link;
+  if (!R) return '<p class="note" style="margin:0">Checking your watch link…</p>';
+  if (L && L.status === 'linked') return `<p class="note" style="margin:0 0 10px">${WN[L.provider]} is connected. DalmaFit copies your steps, sleep, resting heart rate and calories burned each time you open the app${L.last_sync ? '. Last copied ' + agoText(L.last_sync) : ''}.</p>
+    <div class="row"><button id="wsync" class="pri">Sync now</button><button id="woff">${S.confirm === 'woff' ? 'Tap again to disconnect' : 'Disconnect'}</button></div>`;
+  const btn = (p, label) => R[p] ? `<button data-wc="${p}" class="pri" style="width:100%;margin-top:8px">${label}</button>` : `<button disabled style="width:100%;margin-top:8px">${label} (coming soon)</button>`;
+  return `${L && L.status === 'not_linked' ? '<p class="note" style="margin:0 0 8px">Your Google account is not linked to Fitbit yet. Open the Fitbit app, sign in with Google, then connect again.</p>' : ''}
+    <p class="note" style="margin:0">Connect once and your steps, sleep, resting heart rate and calories burned fill in on their own. DalmaFit only reads, and you can disconnect any time.</p>
+    ${btn('garmin', 'Connect Garmin')}${btn('google', 'Connect Fitbit or Pixel Watch')}
+    <p class="note">Samsung, Apple Watch, Noise, boAt and other watches can't share with websites yet. Type your steps on the Today screen.</p>`;
+}
 const fmtSleep = m => m == null ? '–' : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
 const agoText = iso => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; };
 
@@ -338,7 +398,7 @@ function badgesOf(m) {
     ['💧', 'Hydrated', '3 L of water on 5 days', cnt(x => (x.water || 0) >= 12) >= 5],
     ['🏋️', 'Gym regular', '12 gym days in 30', cnt(x => x.gym && x.day >= d30) >= 12],
     ['😴', 'Slept well', '7 h sleep on 5 nights', cnt(x => (x.sleep_min || 0) >= 420) >= 5],
-    ['⌚', 'Garmin linked', 'First sync from Garmin', cnt(x => !!x.watch_at) > 0],
+    ['⌚', 'Watch linked', 'First sync from your watch', cnt(x => !!x.watch_at) > 0],
   ];
 }
 function streakChip() {
@@ -501,7 +561,7 @@ function renderToday() {
    <section class="sec"><h2>${t('water')}</h2><div class="gl">${Array.from({length:12}, (_, i) => `<button data-g="${i}" aria-pressed="${i < r.water}" aria-label="Glass ${i+1}" ${mine ? '' : 'disabled'}>${glass}</button>`).join('')}</div>
    <p class="note">${t('glasses')}</p>
    ${garminCard(r, mine, diff)}
-   ${mine && !(NATIVE && watchOn()) ? `<form id="sf" style="margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><div><label for="st">${t('steps')}</label><input id="st" type="number" inputmode="numeric" min="0" max="100000" value="${r.steps || ''}" placeholder="e.g. 7500"></div><button class="pri">${t('save')}</button></form>` : ''}
+   ${mine && !(NATIVE && watchOn()) && !(!NATIVE && wLink()) ? `<form id="sf" style="margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><div><label for="st">${t('steps')}</label><input id="st" type="number" inputmode="numeric" min="0" max="100000" value="${r.steps || ''}" placeholder="e.g. 7500"></div><button class="pri">${t('save')}</button></form>` : ''}
    <button class="gym" id="gym" aria-pressed="${r.gym}" style="width:100%;margin-top:12px;font-weight:600" ${mine ? '' : 'disabled'}>${r.gym ? t('gymdone') : t('markgym')}</button></section>
    <p class="note" style="padding-bottom:16px">Estimates for healthy adults, not medical advice. Check with a doctor if you have a health condition or are pregnant.</p>`;
   bindSeg();
@@ -514,7 +574,7 @@ function renderToday() {
   const sf = document.getElementById('sf'); if (sf) sf.onsubmit = e => { e.preventDefault(); const v = Math.max(0, Math.min(100000, +document.getElementById('st').value || 0)); editLog(l => { l.steps = v; }); };
   document.getElementById('gym').onclick = () => editLog(l => { l.gym = !l.gym; });
   const nx = document.getElementById('nx'); if (nx) nx.onclick = () => editLog(l => { l.meals = [...new Set([...l.meals, nx.dataset.id])]; });
-  const gs = document.getElementById('gsync'); if (gs) gs.onclick = () => watchSync(true);
+  const gs = document.getElementById('gsync'); if (gs) gs.onclick = () => NATIVE ? watchSync(true) : webWatchSync(true);
   app.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => openSwap(b.dataset.swap));
   bindMoves();
 }
@@ -534,12 +594,12 @@ function thali(m, d, r, pl, groups, pr, tg) {
     <div class="c"><span class="big">${pr}</span><small>/ ${tg} ${t('ofprotein')}</small></div></div>`;
 }
 function garminCard(r, mine, diff) {
-  const has = r.watch_at || r.hr_rest != null || r.sleep_min != null || r.kcal_burned != null;
+  const has = r.watch_at || r.hr_rest != null || r.sleep_min != null || r.kcal_burned != null, webOn = !NATIVE && !!wLink(), on = (NATIVE && watchOn()) || webOn;
   if (!has && !(mine && diff === 0)) return '';
-  if (!has && !(NATIVE && watchOn())) return `<div class="gcard"><b>Garmin</b><p class="note" style="margin:4px 0 0">${NATIVE ? '<a href="#settings">Connect Garmin Connect</a> to fill steps, sleep and heart rate on their own.' : `Get the <a href="${APK_URL}" target="_blank" rel="noopener">DalmaFit Android app</a> to fill steps, sleep and heart rate from Garmin Connect on their own.`}</p></div>`;
-  return `<div class="gcard"><div class="row" style="justify-content:space-between"><b>From Garmin</b><small>${r.watch_at ? 'Synced ' + agoText(r.watch_at) : 'Not synced yet'}</small></div>
+  if (!has && !on) return `<div class="gcard"><b>${NATIVE ? 'Garmin' : 'Smartwatch'}</b><p class="note" style="margin:4px 0 0">${NATIVE ? '<a href="#settings">Connect Garmin Connect</a> to fill steps, sleep and heart rate on their own.' : '<a href="#settings">Connect Garmin or Fitbit</a> to fill steps, sleep and heart rate on their own.'}</p></div>`;
+  return `<div class="gcard"><div class="row" style="justify-content:space-between"><b>${NATIVE ? 'From Garmin' : 'From your watch'}</b><small>${r.watch_at ? 'Synced ' + agoText(r.watch_at) : 'Not synced yet'}</small></div>
     <div class="gk"><div><span>Steps</span><b>${(r.steps || 0).toLocaleString('en-IN')}</b></div><div><span>Sleep</span><b>${fmtSleep(r.sleep_min)}</b></div><div><span>Resting HR</span><b>${r.hr_rest ?? '–'}</b></div><div><span>Burned</span><b>${r.kcal_burned != null ? (+r.kcal_burned).toLocaleString('en-IN') : '–'}</b></div></div>
-    ${mine && diff === 0 && NATIVE && watchOn() ? '<button id="gsync" style="width:100%;margin-top:10px">Sync now</button>' : ''}</div>`;
+    ${mine && diff === 0 && on ? '<button id="gsync" style="width:100%;margin-top:10px">Sync now</button>' : ''}</div>`;
 }
 
 // ================= Together =================
@@ -573,7 +633,7 @@ function renderTogether() {
    ${S.mates.length < 2 ? `<div class="lock" style="margin-top:12px"><h3>Add your family</h3><p>Share this code. They sign up, then enter it during setup or in Settings.</p><div class="code">${esc(S.hh.invite_code)}</div><button id="share" class="pri" style="width:100%;margin-top:10px">Share invite on WhatsApp</button></div>` : ''}
    <p class="note">Bars show protein reached each day for the last 7 days. Green means the target was hit. Updates live.</p></section>
    <section class="sec"><h2>${t('challenge')}</h2>${steps.map(([m, s], i) => `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:15px"><span>${i === 0 && s > 0 ? '<b>1st</b> ' : ''}${esc(m.name)}</span><b>${s.toLocaleString('en-IN')}</b></div><div class="bar${i === 0 && s > 0 ? '' : ' q'}" style="margin:4px 0 0"><s style="width:${Math.round(s / top * 100)}%"></s></div></div>`).join('')}
-   <p class="note">Steps come from Garmin Connect in the DalmaFit Android app, or type them on the Today screen.</p></section>
+   <p class="note">Steps come from a connected Garmin or Fitbit, or type them on the Today screen.</p></section>
    <section class="sec"><h2>${t('family')}</h2>${S.deps.length ? `<div style="display:grid;gap:12px">${S.deps.map(depCard).join('')}</div>` : '<p class="note" style="margin:0">Add children and grandparents in Settings to get tiffin ideas and simple food rules for them. They are counted in the bazaar list.</p>'}
    <p class="note">General guidance, not medical advice. Follow your doctor's advice for BP, sugar or other conditions.</p></section>`;
   const sh = document.getElementById('share'); if (sh) sh.onclick = shareInvite;
@@ -904,10 +964,10 @@ async function renderSettings() {
    ${pro ? `<p class="note">Invite code (up to 6 members with phones):</p><div class="code">${esc(hh.invite_code)}</div><button id="share" class="pri" style="width:100%;margin-top:8px">Share invite on WhatsApp</button>` : '<p class="note">Adding family members needs Pro. <a href="#upgrade">See Pro</a></p>'}
    <form id="jf" class="row" style="margin-top:12px;flex-wrap:nowrap"><div style="flex:1"><label for="jc">Join another household with a code</label><input id="jc" maxlength="6" style="text-transform:uppercase"></div><button style="align-self:end">Join</button></form>
    ${!owner ? `<button id="leave" style="width:100%;margin-top:8px">${S.confirm === 'leave' ? 'Tap again to leave' : 'Leave this household'}</button>` : ''}</section>
-  <section class="sec"><h2>Garmin</h2>${NATIVE ? (watchOn()
+  <section class="sec"><h2>${NATIVE ? 'Garmin' : 'Smartwatch'}</h2>${NATIVE ? (watchOn()
       ? `<p class="note" style="margin:0 0 10px">Connected. DalmaFit reads steps, sleep, resting heart rate, calories burned and weight from Garmin Connect each time you open the app.</p><div class="row"><button id="gsync2" class="pri">Sync now</button><button id="gperm">Manage access</button><button id="goff">Disconnect</button></div>`
       : `<p class="note" style="margin:0 0 10px">One-time setup: in the Garmin Connect app, open More, Settings, Health Connect, and turn sharing on. Then tap below and allow DalmaFit to read the data.</p><button id="gconn" class="pri" style="width:100%">Connect Garmin Connect</button>`)
-    : `<p class="note" style="margin:0">Automatic Garmin sync works in the DalmaFit Android app. <a href="${APK_URL}" target="_blank" rel="noopener">Download the app</a>, sign in with the same email, then connect Garmin here.</p>`}</section>
+    : webWatchSection()}</section>
   ${NATIVE ? '' : `<section class="sec"><h2>Install on your phone</h2><p class="note" style="margin:0 0 10px">${standalone() ? 'Installed. Open it from your home screen.' : isIOS() ? 'In Safari tap Share, then "Add to Home Screen".' : 'Tap the button, or open the browser menu and choose "Install app".'}</p>${!standalone() && !isIOS() ? '<button id="inst2" style="width:100%">Install app</button>' : ''}</section>`}
   <section class="sec"><button id="so" style="width:100%">Sign out</button>
    <button id="del" style="width:100%;margin-top:8px;color:var(--error)">${S.confirm === 'del' ? 'Tap again: delete my account and data forever' : 'Delete my account'}</button>
@@ -936,6 +996,11 @@ async function renderSettings() {
   if ($('gconn')) $('gconn').onclick = watchConnect;
   if ($('gsync2')) $('gsync2').onclick = () => watchSync(true);
   if ($('gperm')) $('gperm').onclick = () => HC.openHealthConnectSettings().catch(() => toast('Open Health Connect from your phone settings'));
+  app.querySelectorAll('[data-wc]').forEach(b => b.onclick = () => webWatchStart(b.dataset.wc));
+  if ($('wsync')) $('wsync').onclick = () => webWatchSync(true);
+  if ($('woff')) $('woff').onclick = async () => { if (S.confirm !== 'woff') { S.confirm = 'woff'; return render(); } S.confirm = '';
+    const { data, error } = await sb.functions.invoke('watch', { body: { action: 'disconnect' } });
+    if (error || data?.error) return toast(await fnErr(error, data)); WW.link = null; wSetLink(''); toast('Watch disconnected'); render(); };
   if ($('goff')) $('goff').onclick = () => { try { localStorage.removeItem('df-watch'); } catch (_) {} toast('Garmin disconnected'); render(); };
   if ($('ptest') && NATIVE) $('ptest').onclick = async () => { const L = LN(); if (!L) return; await L.schedule({ notifications: [{ id: 2, title: 'DalmaFit test', body: morningBody(), schedule: { at: new Date(Date.now() + 5000) } }] }); toast('Test arrives in 5 seconds'); };
   else if ($('ptest')) $('ptest').onclick = async () => { toast('Sending…'); const { data, error } = await sb.functions.invoke('notify', { body: { test: true } });
@@ -967,10 +1032,12 @@ if ('serviceWorker' in navigator && !NATIVE) navigator.serviceWorker.register('.
 
 // ================= start =================
 let booted = false;
+webWatchReturn();
 async function boot() {
   try { await loadAll(); } catch (e) { app.innerHTML = '<p style="padding:40px 0;text-align:center">Could not connect. Check your internet and reopen the app.</p>'; booted = false; return; }
   render();
-  if (S.me) { live(); refreshGroceries(); watchSync(false); if (lnOn()) scheduleMorning(false); }
+  if (S.me) { live(); refreshGroceries(); watchSync(false); if (lnOn()) scheduleMorning(false);
+    if (!NATIVE) webWatchStatus().then(() => { if (route() === 'settings') render(); webWatchSync(false); }); }
 }
 sb.auth.onAuthStateChange((_ev, session) => {
   const was = S.session?.user?.id; S.session = session;
