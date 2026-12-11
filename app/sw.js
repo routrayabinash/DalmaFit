@@ -1,5 +1,5 @@
-const CACHE = 'dalmafit-v4';
-const SHELL = ['./', './index.html', './app.js', './dishes.js', './moves.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+const CACHE = 'dalmafit-v5';
+const SHELL = ['./', './index.html', './app.js', './dishes.js', './moves.js', './body.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 
 self.addEventListener('install', e => {

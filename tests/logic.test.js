@@ -105,3 +105,53 @@ test('two good days move you up one level; one day or missed reps do not', () =>
   assert.equal(M.moveLogName(M.MOVE_FAMILIES.squat.moves[2]), 'Squat (home)', 'a gym squat never counts as a home move');
   assert.equal(M.moveLevel(m, 'squat', [{ exercise:'Squat', day:'2026-12-01', reps:12, weight:60 }, { exercise:'Squat', day:'2026-12-03', reps:12, weight:60 }], {}), 1);
 });
+
+// ---------- body numbers: BMI, body type, training week, cheat day ----------
+const BD = require('../app/body.js');
+
+test('BMI uses the Indian ranges and gives a healthy weight range', () => {
+  const a = BD.bmiInfo(68, 160); // 26.6
+  assert.equal(a.bmi, 26.6); assert.equal(a.band.k, 'obese'); assert.equal(a.lo, 47); assert.equal(a.hi, 58); assert.ok(a.gap > 0);
+  assert.equal(BD.bmiInfo(60, 170).band.k, 'healthy');
+  assert.equal(BD.bmiInfo(70, 170).band.k, 'over'); // 24.2: healthy on the global scale, overweight on the Indian one
+  assert.equal(BD.bmiInfo(48, 170).band.k, 'under'); assert.ok(BD.bmiInfo(48, 170).gap < 0);
+  assert.equal(BD.bmiInfo('', 170), null);
+  for (const [w, h] of [[30, 230], [250, 120]]) { const p = BD.bmiInfo(w, h).pos; assert.ok(p >= 0 && p <= 1); }
+});
+
+test('body type suggestion and macros add up to the calories', () => {
+  assert.equal(BD.suggestType(19), 'lean'); assert.equal(BD.suggestType(22), 'athletic'); assert.equal(BD.suggestType(27), 'solid');
+  for (const t of Object.keys(BD.BODY_TYPES)) { const m = BD.macros(2000, 110, t), kc = m.p * 4 + m.c * 4 + m.f * 9; assert.ok(Math.abs(kc - 2000) < 60, t + ' ' + kc); }
+  assert.ok(BD.macros(2000, 110, 'lean').c > BD.macros(2000, 110, 'solid').c);
+  for (const t of Object.values(BD.BODY_TYPES)) { assert.equal(t.diet.length, t.od.length); assert.ok(/[଀-୿]/.test(t.o)); }
+});
+
+test('training week: seven days, cheat day replaces its session, goal changes walking time', () => {
+  for (const t of Object.keys(BD.TRAIN)) {
+    const w = BD.trainWeek(t, 'maintain', 0); assert.equal(w.length, 7); assert.equal(w[0].kind, 'cheat');
+    assert.ok(w.filter(x => x.kind === 'strength').length >= 3, t + ' needs 3 strength days');
+  }
+  const lose = BD.trainWeek('solid', 'lose', -1), keep = BD.trainWeek('solid', 'maintain', -1);
+  assert.ok(lose[2].mins > keep[2].mins);
+  assert.ok(BD.trainWeek('athletic', 'gain', -1)[2].mins >= 20);
+});
+
+test('cheat foods respect diet and veg days', () => {
+  assert.ok(BD.cheatFoods('veg', false).every(f => f.d === 'veg'));
+  assert.ok(BD.cheatFoods('egg', false).every(f => f.d !== 'meat'));
+  assert.ok(BD.cheatFoods('nonveg', false).some(f => f.d === 'meat'));
+  assert.ok(BD.cheatFoods('nonveg', true).every(f => f.d === 'veg'));
+  assert.ok(BD.CHEAT_FOODS.every(f => /[଀-୿]/.test(f.o)));
+  const sun = new Date(2026, 11, 13); // a Sunday
+  assert.equal(BD.cheatIn(sun, 0), 0); assert.equal(BD.cheatIn(sun, 3), 3); assert.equal(BD.cheatIn(sun, -1), null);
+});
+
+test('body type changes the thali portions, and no body type leaves it as before', () => {
+  for (const goal of ['lose', 'gain', 'maintain']) {
+    const base = person({ goal }), none = buildPlan({ ...base });
+    assert.deepEqual(none, base.plan);
+    for (const btype of ['lean', 'athletic', 'solid']) { const p = buildPlan({ ...base, btype }); assert.ok(p.length >= 4); assert.ok(p.every(i => i.id && i.p >= 0)); }
+  }
+  const m = person({ goal: 'maintain' }), lean = buildPlan({ ...m, btype: 'lean' }), solid = buildPlan({ ...m, btype: 'solid' });
+  assert.notDeepEqual(lean.map(i => i.t), solid.map(i => i.t));
+});

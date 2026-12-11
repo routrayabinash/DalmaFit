@@ -99,8 +99,10 @@ function buildPlan(m) {
     add(AG, gain ? 'Chhena, 100 g (instead of eggs)' : 'Chhena, 75 g (instead of eggs)', gain ? 'ଛେନା, ୧୦୦ ଗ୍ରାମ (ଅଣ୍ଡା ବଦଳରେ)' : 'ଛେନା, ୭୫ ଗ୍ରାମ (ଅଣ୍ଡା ବଦଳରେ)', gain ? 14 : 11, [['chhena', gain ? .1 : .075]], { k:'eggalt' });
   } else add(AG, 'Gaja mung (sprouts), 1 bowl', 'ଗଜା ମୁଗ, ୧ ବାଟି', 12, [['moong', .05]]);
   add(AG, gain ? '2 rotis or chuda upma' : '1 roti', gain ? '୨ଟି ରୁଟି ବା ଚୁଡ଼ା ଉପମା' : '୧ଟି ରୁଟି', gain ? 6 : 3, [['atta', gain ? .06 : .03]]);
-  add(L, gain ? 'Bhata (rice), 1¼ cups' : lose ? 'Bhata (rice), ¾ cup' : 'Bhata (rice), 1 cup', gain ? 'ଭାତ, ୧¼ କପ୍' : lose ? 'ଭାତ, ¾ କପ୍' : 'ଭାତ, ୧ କପ୍', gain ? 6 : lose ? 3 : 4, [['rice', gain ? .1 : lose ? .06 : .08]],
-    { ts: gain ? 'Pakhala, 1¼ bowls, with badi chura and saga' : lose ? 'Pakhala, ¾ bowl, with saga (go easy on badi)' : 'Pakhala, 1 bowl, with saga', os: gain ? 'ପଖାଳ, ୧¼ ବାଟି, ବଡ଼ି ଚୁରା ଓ ଶାଗ ସହ' : lose ? 'ପଖାଳ, ¾ ବାଟି, ଶାଗ ସହ (ବଡ଼ି କମ୍)' : 'ପଖାଳ, ୧ ବାଟି, ଶାଗ ସହ' });
+  // rice size follows the goal first, then the body type (lean eats more, solid less)
+  const big = gain ? m.btype !== 'solid' : !lose && m.btype === 'lean', small = lose || (!gain && m.btype === 'solid');
+  add(L, big ? 'Bhata (rice), 1¼ cups' : small ? 'Bhata (rice), ¾ cup' : 'Bhata (rice), 1 cup', big ? 'ଭାତ, ୧¼ କପ୍' : small ? 'ଭାତ, ¾ କପ୍' : 'ଭାତ, ୧ କପ୍', big ? 6 : small ? 3 : 4, [['rice', big ? .1 : small ? .06 : .08]],
+    { ts: big ? 'Pakhala, 1¼ bowls, with badi chura and saga' : small ? 'Pakhala, ¾ bowl, with saga (go easy on badi)' : 'Pakhala, 1 bowl, with saga', os: big ? 'ପଖାଳ, ୧¼ ବାଟି, ବଡ଼ି ଚୁରା ଓ ଶାଗ ସହ' : small ? 'ପଖାଳ, ¾ ବାଟି, ଶାଗ ସହ (ବଡ଼ି କମ୍)' : 'ପଖାଳ, ୧ ବାଟି, ଶାଗ ସହ' });
   add(L, 'Dalma, 1 big bowl', 'ଡାଲମା, ୧ ବଡ଼ ବାଟି', 9, [['arhar', .04], ['veg', .15]]);
   if (nonveg) add(L, 'Macha jhola (2 big pieces) or chicken kasa, 175 g', 'ମାଛ ଝୋଳ (୨ ବଡ଼ ଖଣ୍ଡ) ବା ଚିକେନ୍ କଷା, ୧୭୫ ଗ୍ରାମ', 35, [['fishchicken', .2]], { k:'meat' });
   const alt = nonveg ? { k:'alt' } : {};
@@ -109,7 +111,9 @@ function buildPlan(m) {
   add(L, lose ? 'Santula or saga, 1 big bowl, with dahi' : 'Dahi (curd), 1 bowl', lose ? 'ସନ୍ତୁଳା ବା ଶାଗ, ୧ ବଡ଼ ବାଟି, ଦହି ସହ' : 'ଦହି, ୧ ବାଟି', 6, lose ? [['curd', .15], ['veg', .2]] : [['curd', .15]]);
   if (gain) add(E, 'Sattu pana + handful of badam', 'ଛତୁ ପଣା + ମୁଠାଏ ବାଦାମ', 12, [['sattu', .04], ['peanuts', .02]]);
   else if (lose) add(E, 'Ghugni, 1 small bowl (no mudhi)', 'ଘୁଗୁନି, ୧ ଛୋଟ ବାଟି (ମୁଢ଼ି ନାହିଁ)', 8, [['chana', .04]]);
+  else if (m.btype === 'solid') add(E, 'Ghugni, 1 small bowl (no mudhi)', 'ଘୁଗୁନି, ୧ ଛୋଟ ବାଟି (ମୁଢ଼ି ନାହିଁ)', 8, [['chana', .04]]);
   else add(E, 'Mudhi + chana, 1 bowl', 'ମୁଢ଼ି + ଚଣା, ୧ ବାଟି', 7, [['chana', .03]]);
+  if (m.btype === 'lean' && !gain) add(E, 'Banana + handful of badam', 'କଦଳୀ + ମୁଠାଏ ବାଦାମ', 6, [['peanuts', .02]]);
   if (egg) {
     add(D, gain ? '3-egg bhurji' : '2-egg tarkari', gain ? '୩ଟି ଅଣ୍ଡା ଭୁର୍ଜି' : '୨ଟି ଅଣ୍ଡା ତରକାରୀ', gain ? 18 : 12, [['egg', gain ? 3 : 2]], { k:'egg' });
     add(D, gain ? 'Chhena bhurji, 100 g (instead of eggs)' : 'Chhena bhurji, 75 g (instead of eggs)', gain ? 'ଛେନା ଭୁର୍ଜି, ୧୦୦ ଗ୍ରାମ (ଅଣ୍ଡା ବଦଳରେ)' : 'ଛେନା ଭୁର୍ଜି, ୭୫ ଗ୍ରାମ (ଅଣ୍ଡା ବଦଳରେ)', gain ? 14 : 11, [['chhena', gain ? .1 : .075]], { k:'eggalt' });
@@ -322,7 +326,7 @@ const agoText = iso => { if (!iso) return ''; const m = Math.round((Date.now() -
 // ================= streaks and badges =================
 function streakOf(m) {
   const d0 = today(); let n = 0;
-  for (let i = protein(m, d0) >= m.protein ? 0 : 1; i < 365; i++) { if (protein(m, addDays(d0, -i)) >= m.protein) n++; else break; }
+  for (let i = protein(m, d0) >= m.protein ? 0 : 1; i < 365; i++) { const d = addDays(d0, -i); if (protein(m, d) >= m.protein) n++; else if (isCheat(m, d)) continue; else break; }
   return n;
 }
 function badgesOf(m) {
@@ -355,12 +359,19 @@ const ICON = {
   groceries:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   workout:'<path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/>',
   progress:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+  home:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  cardio:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="m8 21 3-7 3 3v4"/><path d="m6 12 2-4 4-1 3 4 3 1"/>',
+  rest:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  cheat:'<path d="M4 21h16v-8H4z"/><path d="M4 16.5c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0"/><path d="M12 9v4"/><path d="M12 4.5c1 1 1 2.5 0 3-1-.5-1-2 0-3z"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
   swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h18"/><path d="m17 20 4-4-4-4"/><path d="M21 16H3"/>',
 };
 const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const glass = '<svg viewBox="0 0 18 26" width="18" height="26" aria-hidden="true"><path d="M2 2h14l-2 22H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.4 11h11.2l-1.2 12H4.6z" fill="currentColor" opacity=".55"/></svg>';
-const TABS = ['today','together','groceries','workout','progress'];
-const route = () => { const h = location.hash.slice(1); return [...TABS, 'settings', 'upgrade'].includes(h) ? h : 'today'; };
+const TABS = ['home','today','workout','together','progress'];
+const TL = { home:['Home','ଘର'], today:['Thali','ଥାଳି'], workout:['Workout','ବ୍ୟାୟାମ'], together:['Family','ପରିବାର'], progress:['Progress','ପ୍ରଗତି'] };
+const route = () => { const h = location.hash.slice(1); return [...TABS, 'groceries', 'settings', 'upgrade'].includes(h) ? h : 'home'; };
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
 function render() {
@@ -370,12 +381,12 @@ function render() {
   if (!S.me) { tabs.classList.add('hide'); document.getElementById('me').innerHTML = ''; return renderOnboard(); }
   const r = route();
   tabs.classList.remove('hide');
-  tabs.innerHTML = TABS.map(id => `<a href="#${id}" ${r === id ? 'aria-current="page"' : ''}>${svg(ICON[id])}${t(id)}</a>`).join('');
+  tabs.innerHTML = TABS.map(id => `<a href="#${id}" ${r === id ? 'aria-current="page"' : ''}>${svg(ICON[id] || ICON.today)}${TL[id][LANG === 'or' ? 1 : 0]}</a>`).join('');
   const badge = paid() ? 'Pro' : isPro() ? `Pro trial · ${trialDays()} day${trialDays() === 1 ? '' : 's'} left` : 'Free';
   document.getElementById('sub').innerHTML = `<a class="plan${isPro() ? ' pro' : ''}" href="#upgrade">${badge}</a>`;
   document.getElementById('me').innerHTML = `<a class="ava" href="#settings" aria-label="${t('settings')}" title="${t('settings')}">${esc(first(S.me.name).slice(0, 1).toUpperCase())}</a>`;
   streakChip();
-  ({ today: renderToday, together: renderTogether, groceries: renderGroceries, workout: renderWorkout, progress: renderProgress, settings: renderSettings, upgrade: renderUpgrade })[r]();
+  ({ home: renderHome, today: renderToday, together: renderTogether, groceries: renderGroceries, workout: renderWorkout, progress: renderProgress, settings: renderSettings, upgrade: renderUpgrade })[r]();
 }
 function lockCard(title, text) {
   return `<section class="sec"><div class="lock"><span class="pill">Pro</span><h3 style="margin-top:8px">${title}</h3><p>${text}</p><a href="#upgrade"><button class="pri" style="width:100%">See Pro: ₹${PRICE.monthly}/month</button></a></div></section>`;
@@ -384,72 +395,119 @@ function langBtn() { return `<button id="lng" style="min-height:36px;font-size:1
 function bindLang() { const b = document.getElementById('lng'); if (b) b.onclick = async () => { LANG = LANG === 'or' ? 'en' : 'or'; try { localStorage.setItem('df-lang', LANG); } catch (_) {} if (S.me) { S.me.lang = LANG; sb.from('members').update({ lang: LANG }).eq('id', S.me.id); } render(); }; }
 
 // ================= auth =================
-let authMode = 'up';
+let authMode = 'in';
+const L = (e, o) => LANG === 'or' ? o : e;
 function renderAuth() {
-  document.getElementById('sub').textContent = 'Gym diet from your own Odia kitchen';
-  app.innerHTML = `<div class="auth"><div style="text-align:right">${langBtn()}</div><h2>${authMode === 'in' ? (LANG === 'or' ? 'ପୁଣି ସ୍ୱାଗତ' : 'Welcome back') : (LANG === 'or' ? 'ମାଗଣାରେ ଆରମ୍ଭ କରନ୍ତୁ' : 'Start free')}</h2>
-  <p class="note" style="margin:0 0 14px">${authMode === 'in' ? 'Sign in to your DalmaFit account.' : 'Free for one person. Every new account gets 7 days of Pro.'}</p>
+  document.getElementById('sub').textContent = L('Gym diet from your own Odia kitchen', 'ନିଜ ଓଡ଼ିଆ ରୋଷେଇରୁ ଜିମ୍ ଡାଏଟ୍');
+  const up = authMode === 'up';
+  app.innerHTML = `<div class="auth"><div style="text-align:right">${langBtn()}</div>
+  <div class="hero3d auth-hero">${rings3d([{ v:.78, c:'var(--haldi)' }, { v:.6, c:'var(--water)' }, { v:.88, c:'var(--saga)' }], L('Protein, water and steps rings', 'ପ୍ରୋଟିନ୍, ପାଣି ଓ ପାଦ'))}
+   <div><h2>${L('Eat Odia. Train smart.', 'ଓଡ଼ିଆ ଖାଆନ୍ତୁ। ଠିକ୍ ବ୍ୟାୟାମ କରନ୍ତୁ।')}</h2><p>${L('Your BMI, a thali for your body type and a training week, from dalma, bhata, chhena and macha.', 'ଆପଣଙ୍କ BMI, ଶରୀର ଅନୁସାରେ ଥାଳି ଓ ସପ୍ତାହର ବ୍ୟାୟାମ।')}</p></div></div>
+  <div class="seg" role="group" aria-label="${L('Sign in or create an account', 'ସାଇନ୍ ଇନ୍ ବା ନୂଆ ଖାତା')}" style="margin-top:18px"><button type="button" data-am="in" aria-pressed="${!up}">${L('Sign in', 'ସାଇନ୍ ଇନ୍')}</button><button type="button" data-am="up" aria-pressed="${up}">${L('Create account', 'ନୂଆ ଖାତା')}</button></div>
+  <p class="note" style="margin:12px 0 14px">${up ? L('Free for one person. New accounts get 7 days of Pro.', 'ଜଣେ ପାଇଁ ମାଗଣା। ନୂଆ ଖାତାକୁ ୭ ଦିନ Pro।') : L('Welcome back. Sign in to see your dashboard.', 'ପୁଣି ସ୍ୱାଗତ। ଡ୍ୟାସବୋର୍ଡ ଦେଖିବାକୁ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।')}</p>
   <form id="af"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
-  <div style="height:10px"></div><label for="pw">Password (at least 6 characters)</label><input id="pw" type="password" autocomplete="${authMode === 'in' ? 'current-password' : 'new-password'}" minlength="6" required>
-  <div style="height:14px"></div><button class="pri" style="width:100%">${authMode === 'in' ? 'Sign in' : 'Create account'}</button>
-  <p class="err" id="ae"></p></form>
-  <button id="swap" style="width:100%;margin-top:6px;background:transparent;border:0;color:var(--red);font-weight:600">${authMode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
+  <div style="height:10px"></div><label for="pw">${L('Password (at least 6 characters)', 'ପାସୱାର୍ଡ (ଅନ୍ତତଃ ୬ ଅକ୍ଷର)')}</label><input id="pw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required>
+  <div style="height:14px"></div><button class="pri" style="width:100%">${up ? L('Create account', 'ଖାତା ଖୋଲନ୍ତୁ') : L('Sign in', 'ସାଇନ୍ ଇନ୍')}</button>
+  <p class="err" id="ae" role="alert"></p></form>
   <p class="note" style="text-align:center">By continuing you agree to the <a href="../terms.html">Terms</a> and <a href="../privacy.html">Privacy Policy</a>.</p></div>`;
   bindLang();
-  document.getElementById('swap').onclick = () => { authMode = authMode === 'in' ? 'up' : 'in'; renderAuth(); };
+  app.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { authMode = b.dataset.am; renderAuth(); });
   document.getElementById('af').onsubmit = async e => {
     e.preventDefault();
     const email = document.getElementById('em').value.trim(), password = document.getElementById('pw').value, er = document.getElementById('ae');
-    er.textContent = 'Please wait…';
+    er.textContent = L('Please wait…', 'ଅପେକ୍ଷା କରନ୍ତୁ…');
     if (authMode === 'up') {
       const { error } = await sb.auth.signUp({ email, password });
       if (error && !/already registered/i.test(error.message)) { er.textContent = error.message; return; }
     }
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    er.textContent = error ? (error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message) : '';
+    er.textContent = error ? (error.message === 'Invalid login credentials' ? (authMode === 'in' ? 'Wrong email or password. New here? Tap Create account.' : 'Wrong email or password.') : error.message) : '';
   };
 }
 
-// ================= onboarding =================
-const OB = { name:'', goal:'lose', sex:'female', age:'', weight:'', height:'', activity:'moderate', diet:'nonveg', nonveg_days:[0,3,5], code:'' };
+// ================= onboarding: four short steps =================
+const OB = { step:1, name:'', goal:'', goalPicked:false, sex:'female', age:'', weight:'', height:'', activity:'moderate', diet:'nonveg', nonveg_days:[0,3,5], btype:'', btPicked:false, cheat:0, code:'' };
 function radios(name, opts, val) { return `<div class="chips" role="radiogroup">${opts.map(([v, x]) => `<label><input type="radio" name="${name}" value="${v}" ${val === v ? 'checked' : ''}>${x}</label>`).join('')}</div>`; }
+const FIG = { lean:'<path d="M15 19h10q2 0 2 2l-1 20h-2l-1 19h-6l-1-19h-2l-1-20q0-2 2-2z"/>', athletic:'<path d="M9 19h22q3 0 3 3l-7 19h-1l-1 19h-10l-1-19h-1l-7-19q0-3 3-3z"/>', solid:'<path d="M10 19h20q6 0 6 7l-2 15h-3l-1 19h-20l-1-19h-3l-2-15q0-7 6-7z"/>' };
+const figure = k => `<svg viewBox="0 0 40 62" aria-hidden="true"><circle cx="20" cy="9" r="7"/>${FIG[k]}</svg>`;
+function btypePicker(name, val, sug) {
+  return `<div class="btypes" role="radiogroup" aria-label="${L('Body type', 'ଶରୀର ପ୍ରକାର')}">${Object.entries(BODY_TYPES).map(([k, b]) => `<label class="bt${val === k ? ' on' : ''}"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''}>${figure(k)}<b>${L(b.t, b.o)}</b>${sug === k ? `<small>${L('Suggested', 'ପରାମର୍ଶ')}</small>` : ''}</label>`).join('')}</div>`;
+}
+function bmiMini(w, h) {
+  const bi = bmiInfo(w, h); if (!bi) return `<p class="note" style="margin:0">${L('Enter your height and weight to see your BMI.', 'BMI ଦେଖିବାକୁ ଉଚ୍ଚତା ଓ ଓଜନ ଲେଖନ୍ତୁ।')}</p>`;
+  return `<div class="bmimini b-${bi.band.k}"><b>${bi.bmi}</b><span>BMI · ${L(bi.band.t, bi.band.o)}<small>${L(`Healthy for your height: ${bi.lo} to ${bi.hi} kg`, `ଆପଣଙ୍କ ଉଚ୍ଚତା ପାଇଁ ସୁସ୍ଥ: ${bi.lo}ରୁ ${bi.hi} କି.ଗ୍ରା.`)}</small></span></div>`;
+}
+const goalFor = bi => !bi ? 'maintain' : bi.bmi >= 23 ? 'lose' : bi.bmi < 18.5 ? 'gain' : 'maintain';
 function renderOnboard() {
-  document.getElementById('sub').textContent = 'Set up your plan';
-  const code = (location.search.match(/[?&]join=([A-Za-z0-9]{6})/) || [])[1] || OB.code;
-  app.innerHTML = `<div class="auth" style="max-width:520px"><div style="text-align:right">${langBtn()}</div><h2>Your plan in one minute</h2><p class="note" style="margin:0 0 16px">We use this to set your protein and calories and build an Odia thali plan: dalma, bhata, chhena, macha, saga. Change anything later.</p>
-  <form id="ob">
-   <label for="nm">Your name</label><input id="nm" required maxlength="30" value="${esc(OB.name)}">
-   <div style="height:14px"></div><label>Goal</label>${radios('goal', [['lose','Lose fat'],['gain','Build muscle'],['maintain','Stay fit']], OB.goal)}
-   <div style="height:14px"></div><label>Sex (for the calorie formula)</label>${radios('sex', [['female','Female'],['male','Male']], OB.sex)}
-   <div style="height:14px"></div><div class="form3"><div><label for="ag">Age</label><input id="ag" type="number" inputmode="numeric" min="18" max="100" required value="${esc(OB.age)}"></div>
-    <div><label for="wt">Weight kg</label><input id="wt" type="number" inputmode="decimal" step="0.1" min="30" max="250" required value="${esc(OB.weight)}"></div>
-    <div><label for="ht">Height cm</label><input id="ht" type="number" inputmode="decimal" min="120" max="230" required value="${esc(OB.height)}"></div></div>
-   <p class="note">Height help: 5 ft = 152 cm, 5'3" = 160 cm, 5'6" = 168 cm, 5'8" = 173 cm, 6 ft = 183 cm. Kids and elders are added later in Settings.</p>
-   <div style="height:8px"></div><label>How active are you?</label>${radios('act', [['light','Gym/walk 1–2 days'],['moderate','Gym 3–4 days'],['heavy','Gym 5+ days']], OB.activity)}
-   <div style="height:14px"></div><label>What do you eat?</label>${radios('diet', [['veg','Niramisa (veg)'],['egg','Veg + eggs'],['nonveg','Amisa (non-veg)']], OB.diet)}
-   <div id="nvd" class="${OB.diet === 'nonveg' ? '' : 'hide'}" style="margin-top:10px"><label>Non-veg days</label><div class="chips">${DAYS.map((d, i) => `<label><input type="checkbox" name="nv" value="${i}" ${OB.nonveg_days.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div>
-    <p class="note">Kartika month and Manabasa Thursdays switch to veg automatically. You can change this in Settings.</p></div>
-   <div style="height:14px"></div><label for="cd">Invite code from your family (optional)</label><input id="cd" maxlength="6" placeholder="e.g. 8C31B2" value="${esc(code)}" style="text-transform:uppercase">
-   <div style="height:16px"></div><button class="pri" style="width:100%">Build my plan</button><p class="err" id="oe"></p>
-  </form><button id="so" style="width:100%;margin-top:8px;background:transparent;border:0;color:var(--mut)">Sign out</button></div>`;
+  document.getElementById('sub').textContent = L('Set up your plan', 'ଯୋଜନା ତିଆରି');
+  const code = (location.search.match(/[?&]join=([A-Za-z0-9]{6})/) || [])[1] || OB.code, st = OB.step, N = 4;
+  const bi = bmiInfo(OB.weight, OB.height), sug = bi ? suggestType(bi.bmi) : 'athletic';
+  if (!OB.btPicked) OB.btype = sug;
+  if (!OB.goalPicked) OB.goal = goalFor(bi);
+  const steps = [L('About you', 'ଆପଣଙ୍କ ବିଷୟରେ'), L('Your body', 'ଆପଣଙ୍କ ଶରୀର'), L('Your goal', 'ଲକ୍ଷ୍ୟ'), L('Your food', 'ଖାଦ୍ୟ')];
+  app.innerHTML = `<div class="auth" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="stepn">${L(`Step ${st} of ${N}`, `ପଦକ୍ଷେପ ${st} / ${N}`)}: ${steps[st - 1]}</span>${langBtn()}</div>
+  <div class="obar" role="progressbar" aria-valuemin="1" aria-valuemax="${N}" aria-valuenow="${st}"><s style="width:${st / N * 100}%"></s></div>
+  <form id="ob" novalidate>
+   <fieldset data-step="1" ${st === 1 ? '' : 'hidden'}><legend><h2>${L('Let\'s build your plan', 'ଆସନ୍ତୁ ଯୋଜନା ତିଆରି କରିବା')}</h2></legend>
+    <label for="nm">${L('Your name', 'ଆପଣଙ୍କ ନାମ')}</label><input id="nm" required maxlength="30" autocomplete="given-name" value="${esc(OB.name)}">
+    <div style="height:14px"></div><label>${L('Sex (for the calorie formula)', 'ଲିଙ୍ଗ (କ୍ୟାଲୋରି ହିସାବ ପାଇଁ)')}</label>${radios('sex', [['female', L('Female', 'ମହିଳା')], ['male', L('Male', 'ପୁରୁଷ')]], OB.sex)}
+    <div style="height:14px"></div><label for="ag">${L('Age', 'ବୟସ')}</label><input id="ag" type="number" inputmode="numeric" min="18" max="100" required value="${esc(OB.age)}"></fieldset>
+   <fieldset data-step="2" ${st === 2 ? '' : 'hidden'}><legend><h2>${L('Height and weight', 'ଉଚ୍ଚତା ଓ ଓଜନ')}</h2></legend>
+    <div class="f2"><div><label for="ht">${L('Height cm', 'ଉଚ୍ଚତା ସେ.ମି.')}</label><input id="ht" type="number" inputmode="decimal" min="120" max="230" required value="${esc(OB.height)}"></div>
+     <div><label for="wt">${L('Weight kg', 'ଓଜନ କି.ଗ୍ରା.')}</label><input id="wt" type="number" inputmode="decimal" step="0.1" min="30" max="250" required value="${esc(OB.weight)}"></div></div>
+    <div class="ftin"><span>${L('Know it in feet?', 'ଫୁଟରେ ଜାଣନ୍ତି?')}</span><input id="ft" type="number" inputmode="numeric" min="4" max="7" aria-label="Feet" placeholder="ft"><input id="in" type="number" inputmode="numeric" min="0" max="11" aria-label="Inches" placeholder="in"></div>
+    <div id="obmi" aria-live="polite">${bmiMini(OB.weight, OB.height)}</div>
+    <div style="height:14px"></div><label>${L('Which sounds most like you?', 'କେଉଁଟି ଆପଣଙ୍କ ପରି?')}</label><div id="obt">${btypePicker('btype', OB.btype, bi ? sug : '')}</div>
+    <p class="note" id="obtw">${L(BODY_TYPES[OB.btype].who, BODY_TYPES[OB.btype].ow)}</p></fieldset>
+   <fieldset data-step="3" ${st === 3 ? '' : 'hidden'}><legend><h2>${L('What do you want?', 'ଆପଣ କ\'ଣ ଚାହାନ୍ତି?')}</h2></legend>
+    ${radios('goal', [['lose', L('Lose fat', 'ଚର୍ବି କମାଇବା')], ['gain', L('Build muscle', 'ମାଂସପେଶୀ ବଢ଼ାଇବା')], ['maintain', L('Stay fit', 'ଫିଟ୍ ରହିବା')]], OB.goal)}
+    ${bi ? `<p class="note">${L(`With a BMI of ${bi.bmi}, most people start with "${{ lose:'Lose fat', gain:'Build muscle', maintain:'Stay fit' }[goalFor(bi)]}". It's your call.`, `BMI ${bi.bmi} ହେଲେ ସାଧାରଣତଃ "${{ lose:'ଚର୍ବି କମାଇବା', gain:'ମାଂସପେଶୀ ବଢ଼ାଇବା', maintain:'ଫିଟ୍ ରହିବା' }[goalFor(bi)]}"ରୁ ଆରମ୍ଭ।`)}</p>` : ''}
+    <div style="height:14px"></div><label>${L('How active are you?', 'କେତେ ସକ୍ରିୟ?')}</label>${radios('act', [['light', L('Gym/walk 1–2 days', 'ଜିମ୍/ଚାଲିବା ୧–୨ ଦିନ')], ['moderate', L('Gym 3–4 days', 'ଜିମ୍ ୩–୪ ଦିନ')], ['heavy', L('Gym 5+ days', 'ଜିମ୍ ୫+ ଦିନ')]], OB.activity)}</fieldset>
+   <fieldset data-step="4" ${st === 4 ? '' : 'hidden'}><legend><h2>${L('What do you eat?', 'କ\'ଣ ଖାଆନ୍ତି?')}</h2></legend>
+    ${radios('diet', [['veg', L('Niramisa (veg)', 'ନିରାମିଷ')], ['egg', L('Veg + eggs', 'ନିରାମିଷ + ଅଣ୍ଡା')], ['nonveg', L('Amisa (non-veg)', 'ଆମିଷ')]], OB.diet)}
+    <div id="nvd" class="${OB.diet === 'nonveg' ? '' : 'hide'}" style="margin-top:10px"><label>${L('Non-veg days', 'ଆମିଷ ଦିନ')}</label><div class="chips">${DAYS.map((d, i) => `<label><input type="checkbox" name="nv" value="${i}" ${OB.nonveg_days.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div>
+     <p class="note">${L('Kartika month and Manabasa Thursdays switch to veg automatically.', 'କାର୍ତ୍ତିକ ଓ ମାଣବସା ଗୁରୁବାର ନିଜେ ନିରାମିଷ ହୁଏ।')}</p></div>
+    <div style="height:14px"></div><label>${L('Your cheat day: eat whatever you love', 'ଚିଟ୍ ଦିନ: ଯାହା ଭଲ ଲାଗେ ଖାଆନ୍ତୁ')}</label>${radios('cheat', [...DAYS.map((d, i) => [String(i), d]), ['-1', L('No cheat day', 'ଚିଟ୍ ଦିନ ନାହିଁ')]], String(OB.cheat))}
+    <p class="note">${L('Chhena poda, rasagola, dahibara aloodum: one day a week, no guilt. Your streak stays safe.', 'ଛେନା ପୋଡ଼, ରସଗୋଲା, ଦହିବରା ଆଳୁଦମ୍: ସପ୍ତାହରେ ଦିନେ। ଷ୍ଟ୍ରିକ୍ ଭାଙ୍ଗେ ନାହିଁ।')}</p>
+    <div style="height:14px"></div><label for="cd">${L('Invite code from your family (optional)', 'ପରିବାରର ଇନଭାଇଟ୍ କୋଡ୍ (ଇଚ୍ଛାଧୀନ)')}</label><input id="cd" maxlength="6" placeholder="e.g. 8C31B2" value="${esc(code)}" style="text-transform:uppercase"></fieldset>
+   <div class="obnav">${st > 1 ? `<button type="button" id="obk">${L('Back', 'ପଛକୁ')}</button>` : ''}<button class="pri">${st < N ? L('Next', 'ଆଗକୁ') : L('Build my plan', 'ମୋ ଯୋଜନା ତିଆରି କରନ୍ତୁ')}</button></div>
+   <p class="err" id="oe" role="alert"></p>
+  </form><button id="so" style="width:100%;margin-top:8px;background:transparent;border:0;color:var(--mut)">${L('Sign out', 'ସାଇନ୍ ଆଉଟ୍')}</button></div>`;
   bindLang();
-  app.querySelectorAll('input[name=diet]').forEach(r => r.onchange = () => document.getElementById('nvd').classList.toggle('hide', r.value !== 'nonveg' || !r.checked));
-  document.getElementById('so').onclick = () => sb.auth.signOut();
-  document.getElementById('ob').onsubmit = async e => {
+  const $ = id => document.getElementById(id), v = n => app.querySelector(`input[name=${n}]:checked`)?.value;
+  const grab = () => {
+    if ($('nm')) OB.name = $('nm').value.trim(); if (v('sex')) OB.sex = v('sex'); OB.age = $('ag').value ? +$('ag').value : '';
+    OB.height = $('ht').value ? +$('ht').value : ''; OB.weight = $('wt').value ? +$('wt').value : ''; if (v('btype')) OB.btype = v('btype');
+    if (v('goal') && OB.goalPicked) OB.goal = v('goal'); if (v('act')) OB.activity = v('act'); if (v('diet')) OB.diet = v('diet');
+    OB.nonveg_days = [...app.querySelectorAll('input[name=nv]:checked')].map(x => +x.value); OB.cheat = +(v('cheat') ?? 0); OB.code = $('cd').value.trim().toUpperCase();
+  };
+  const live = () => { grab(); const b = bmiInfo(OB.weight, OB.height), s2 = b ? suggestType(b.bmi) : 'athletic'; if (!OB.btPicked) OB.btype = s2;
+    $('obmi').innerHTML = bmiMini(OB.weight, OB.height); $('obt').innerHTML = btypePicker('btype', OB.btype, b ? s2 : ''); $('obtw').textContent = L(BODY_TYPES[OB.btype].who, BODY_TYPES[OB.btype].ow); bindBt(); };
+  const bindBt = () => app.querySelectorAll('input[name=btype]').forEach(r => r.onchange = () => { OB.btPicked = true; OB.btype = r.value; app.querySelectorAll('.bt').forEach(l => l.classList.toggle('on', l.contains(r))); $('obtw').textContent = L(BODY_TYPES[r.value].who, BODY_TYPES[r.value].ow); });
+  bindBt();
+  app.querySelectorAll('input[name=goal]').forEach(r => r.onchange = () => { OB.goalPicked = true; OB.goal = r.value; });
+  $('ht').oninput = live; $('wt').oninput = live;
+  const ftin = () => { const f = +$('ft').value || 0, i = +$('in').value || 0; if (f) { $('ht').value = Math.round(f * 30.48 + i * 2.54); live(); } };
+  $('ft').oninput = ftin; $('in').oninput = ftin;
+  app.querySelectorAll('input[name=diet]').forEach(r => r.onchange = () => $('nvd').classList.toggle('hide', r.value !== 'nonveg' || !r.checked));
+  $('so').onclick = () => sb.auth.signOut();
+  if ($('obk')) $('obk').onclick = () => { grab(); OB.step--; renderOnboard(); window.scrollTo(0, 0); };
+  $('ob').onsubmit = async e => {
     e.preventDefault();
-    const v = n => app.querySelector(`input[name=${n}]:checked`)?.value;
-    Object.assign(OB, { name: document.getElementById('nm').value.trim(), goal: v('goal'), sex: v('sex'), activity: v('act'), diet: v('diet'),
-      age: +document.getElementById('ag').value, weight: +document.getElementById('wt').value, height: +document.getElementById('ht').value,
-      nonveg_days: [...app.querySelectorAll('input[name=nv]:checked')].map(x => +x.value), code: document.getElementById('cd').value.trim().toUpperCase() });
+    const fs = app.querySelector(`fieldset[data-step="${st}"]`), bad = [...fs.querySelectorAll('input')].find(i => !i.checkValidity());
+    if (bad) { bad.reportValidity(); bad.focus(); return; }
+    grab();
+    if (st < N) { OB.step++; renderOnboard(); window.scrollTo(0, 0); return; }
     if (OB.diet === 'nonveg' && !OB.nonveg_days.length) OB.nonveg_days = [0,3,5];
-    const er = document.getElementById('oe'); er.textContent = 'Building your plan…';
+    const er = $('oe'); er.textContent = L('Building your plan…', 'ଯୋଜନା ତିଆରି ହେଉଛି…');
     const m = { ...OB, ...calcTargets(OB), nonveg_days: OB.diet === 'nonveg' ? OB.nonveg_days : [] };
     const p = { name: m.name, goal: m.goal, sex: m.sex, age: m.age, weight: m.weight, height: m.height, activity: m.activity, diet: m.diet, nonveg_days: m.nonveg_days, protein: m.protein, kcal: m.kcal, plan: buildPlan(m), extras: buildExtras(m) };
     const { error } = await sb.rpc('setup_member', { p });
     if (error) { er.textContent = error.message; return; }
+    bodySave({ btype: OB.btype, cheat: OB.cheat, planFor: OB.btype });
     await sb.from('members').update({ lang: LANG }).eq('id', S.session.user.id);
     if (OB.code) { const j = await sb.rpc('join_household', { code: OB.code }); toast(j.error ? j.error.message : 'Joined the family'); }
-    history.replaceState(null, '', location.pathname + '#today');
+    history.replaceState(null, '', location.pathname + '#home');
     await boot();
   };
 }
@@ -472,6 +530,94 @@ function briefing() {
    ${d.getDay() === 0 ? '<p><b>Sunday</b> weigh-in day. <a href="#progress">Log it</a></p>' : ''}</div></details>`;
 }
 
+// ================= body type + cheat day (kept on this phone, per person) =================
+const bpKey = () => 'df-body-' + (S.me?.id || S.session?.user?.id || '');
+function bpRaw() { try { return JSON.parse(localStorage.getItem(bpKey()) || '{}') || {}; } catch (_) { return {}; } }
+function bodyPrefs() {
+  const r = bpRaw(), bi = S.me ? bmiInfo(S.me.weight, S.me.height) : null;
+  return { btype: BODY_TYPES[r.btype] ? r.btype : bi ? suggestType(bi.bmi) : 'athletic', cheat: Number.isInteger(r.cheat) ? r.cheat : 0, moved: r.moved || '', planFor: r.planFor || '' };
+}
+function bodySave(o) { try { localStorage.setItem(bpKey(), JSON.stringify({ ...bpRaw(), ...o })); } catch (_) {} }
+const weekStart = d => addDays(d, -d.getDay());
+function isCheat(m, d) {
+  if (!S.me || !m || m.id !== S.me.id) return false;
+  const p = bodyPrefs();
+  if (p.moved && key(weekStart(parseD(p.moved))) === key(weekStart(d))) return key(d) === p.moved;
+  return p.cheat >= 0 && d.getDay() === p.cheat;
+}
+function nextCheat() { for (let i = 0; i < 14; i++) if (isCheat(S.me, addDays(today(), i))) return i; return null; }
+async function rebuildPlan(btype) {
+  const m = { ...S.me, btype }, plan = buildPlan(m), extras = buildExtras(m);
+  const { error } = await sb.from('members').update({ plan, extras }).eq('id', S.me.id);
+  if (error) { toast(L('Not saved', 'ସେଭ୍ ହେଲା ନାହିଁ')); return false; }
+  Object.assign(S.me, { plan, extras }); bodySave({ btype, planFor: btype }); return true;
+}
+const stepGoal = (m, bt) => bt === 'solid' || m.goal === 'lose' ? 10000 : 8000;
+
+// ================= Home: the dashboard =================
+function rings3d(rs, label) {
+  const R = [54, 41, 28];
+  return `<svg class="rings" viewBox="0 0 132 132" role="img" aria-label="${esc(label)}"><defs><filter id="rsh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-opacity=".35"/></filter></defs>` +
+    rs.map((x, i) => { const r = R[i], c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, x.v || 0));
+      return `<circle cx="66" cy="66" r="${r}" fill="none" stroke="${x.c}" stroke-opacity=".2" stroke-width="11"/><circle class="rg" cx="66" cy="66" r="${r}" fill="none" stroke="${x.c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 66 66)" filter="url(#rsh)"/>`; }).join('') + '</svg>';
+}
+function bmiGauge(bi) {
+  const arc = (a, b) => { const p = t => { const ang = Math.PI * (1 - t); return [100 + 80 * Math.cos(ang), 96 - 80 * Math.sin(ang)]; }, [x1, y1] = p(a), [x2, y2] = p(b); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A80 80 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+  const segs = [[0, .175, 'var(--water)'], [.175, .4, 'var(--saga)'], [.4, .5, 'var(--haldi)'], [.5, 1, 'var(--alta)']];
+  const ang = Math.PI * (1 - bi.pos), mx = 100 + 80 * Math.cos(ang), my = 96 - 80 * Math.sin(ang);
+  return `<svg class="gauge" viewBox="0 0 200 110" role="img" aria-label="BMI ${bi.bmi}, ${esc(bi.band.t)}">${segs.map(([a, b, c]) => `<path d="${arc(a + .006, b - .006)}" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="butt"/>`).join('')}
+   <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="10" class="gk"/><text x="100" y="82" class="gv">${bi.bmi}</text><text x="100" y="102" class="gl">BMI</text></svg>`;
+}
+function trainStrip(m, bt, cheat) {
+  const wk = trainWeek(bt, m.goal, -1), d0 = weekStart(today()), sg = stepGoal(m, bt);
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  return `<ol class="week3d">${order.map(i => { const d = addDays(d0, i), w = isCheat(m, d) ? { kind:'cheat', t:'Feast, then a long walk', o:'ଭୋଜି, ତା ପରେ ଲମ୍ବା ଚାଲିବା', mins:45 } : wk[i], l = logOf(m.id, d), isT = key(d) === key(today());
+    const done = d <= today() && (l.gym || (l.steps || 0) >= sg || mvHistory(m).some(h => h.day === key(d)));
+    return `<li class="k-${w.kind}${isT ? ' now' : ''}${done ? ' done' : ''}"><b>${DAYS[i].slice(0, 2)}</b><span class="ico">${svg(done ? ICON.check : w.kind === 'strength' ? ICON.workout : ICON[w.kind])}</span><small>${w.mins ? w.mins + "'" : L('off', 'ଛୁଟି')}</small><span class="sr">${L(w.t, w.o)}${done ? ', ' + L('done', 'ହେଲା') : ''}</span></li>`; }).join('')}</ol>`;
+}
+function renderHome() {
+  const m = S.me, d = today(), r = logOf(m.id, d), pr = protein(m, d), bp = bodyPrefs(), bt = bp.btype, B = BODY_TYPES[bt], bi = bmiInfo(m.weight, m.height);
+  const sg = stepGoal(m, bt), mac = macros(+m.kcal, +m.protein, bt), nc = nextCheat(), cheatNow = nc === 0;
+  const wk = trainWeek(bt, m.goal, -1), tw = cheatNow ? { kind:'cheat', t:'Feast, then a long walk', o:'ଭୋଜି, ତା ପରେ ଲମ୍ବା ଚାଲିବା', mins:45 } : wk[d.getDay()];
+  const hr = new Date().getHours(), hi = hr < 12 ? L('Good morning', 'ସୁପ୍ରଭାତ') : hr < 17 ? L('Good afternoon', 'ନମସ୍କାର') : L('Good evening', 'ଶୁଭ ସନ୍ଧ୍ୟା');
+  const usedThisWeek = (() => { for (let i = 0; i < d.getDay(); i++) if (isCheat(m, addDays(weekStart(d), i))) return true; return false; })();
+  const foods = cheatFoods(m.diet, strictVeg(d) || famVeg(d));
+  const gap = !bi ? '' : bi.gap > 0 ? L(`${bi.gap} kg above the healthy range for your height.`, `ଆପଣଙ୍କ ଉଚ୍ଚତା ପାଇଁ ସୁସ୍ଥ ସୀମାଠାରୁ ${bi.gap} କି.ଗ୍ରା. ଅଧିକ।`) : bi.gap < 0 ? L(`${-bi.gap} kg below the healthy range for your height.`, `ସୁସ୍ଥ ସୀମାଠାରୁ ${-bi.gap} କି.ଗ୍ରା. କମ୍।`) : L('You are in the healthy range for your height.', 'ଆପଣ ସୁସ୍ଥ ସୀମା ଭିତରେ ଅଛନ୍ତି।');
+  const mbar = (lbl, g, kc, c) => `<div class="mb"><span>${lbl}</span><i><s style="width:${Math.round(kc / m.kcal * 100)}%;background:${c}"></s></i><b>${g} g</b></div>`;
+  app.innerHTML = `<section class="sec"><div class="hero3d">
+    <div class="hh"><p>${hi}, ${esc(first(m.name))}</p><small>${d.toLocaleDateString(LANG === 'or' ? 'or-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</small></div>
+    ${rings3d([{ v: pr / m.protein, c: 'var(--haldi)' }, { v: r.water / 12, c: 'var(--water)' }, { v: (r.steps || 0) / sg, c: 'var(--saga)' }], L('Today: protein, water and steps', 'ଆଜି: ପ୍ରୋଟିନ୍, ପାଣି ଓ ପାଦ'))}
+    <ul class="leg"><li><i style="background:var(--haldi)"></i>${L('Protein', 'ପ୍ରୋଟିନ୍')}<b>${pr} / ${m.protein} g</b></li><li><i style="background:var(--water)"></i>${L('Water', 'ପାଣି')}<b>${r.water / 4} / 3 L</b></li><li><i style="background:var(--saga)"></i>${L('Steps', 'ପାଦ')}<b>${(r.steps || 0).toLocaleString('en-IN')} / ${sg.toLocaleString('en-IN')}</b></li></ul>
+    <a href="#today" class="hbtn"><button class="pri">${cheatNow ? L('Open today\'s thali (cheat day)', 'ଆଜିର ଥାଳି (ଚିଟ୍ ଦିନ)') : L('Open today\'s thali', 'ଆଜିର ଥାଳି ଖୋଲନ୍ତୁ')}</button></a></div></section>
+   ${cheatNow ? `<section class="sec"><div class="cheat card3d"><h2>${svg(ICON.cheat)} ${L('It\'s your cheat day', 'ଆଜି ଆପଣଙ୍କ ଚିଟ୍ ଦିନ')}</h2>
+     <p>${L('Eat the Odia treats you love today. Your streak is safe.', 'ଆଜି ପସନ୍ଦର ଓଡ଼ିଆ ଖାଦ୍ୟ ଖାଆନ୍ତୁ। ଷ୍ଟ୍ରିକ୍ ଭାଙ୍ଗିବ ନାହିଁ।')}</p>
+     <ul class="treats">${foods.map(f => `<li>${esc(L(f.t, f.o))}</li>`).join('')}</ul>
+     <ul class="rules">${CHEAT_RULES.map(x => `<li>${esc(L(x[0], x[1]))}</li>`).join('')}</ul></div></section>` : ''}
+   ${bi ? `<section class="sec"><div class="card3d bmi b-${bi.band.k}"><div class="bh"><h2>${L('Your BMI', 'ଆପଣଙ୍କ BMI')}</h2><span class="band">${esc(L(bi.band.t, bi.band.o))}</span></div>${bmiGauge(bi)}
+     <p class="gap">${gap}</p><p class="note">${L(`Healthy weight for ${+m.height} cm: ${bi.lo} to ${bi.hi} kg. DalmaFit uses the Indian BMI ranges, where healthy is 18.5 to 22.9. BMI can't tell muscle from fat, so your waist and how you feel count too.`, `${+m.height} ସେ.ମି. ପାଇଁ ସୁସ୍ଥ ଓଜନ: ${bi.lo}ରୁ ${bi.hi} କି.ଗ୍ରା.। ଭାରତୀୟ BMI ସୀମା: ସୁସ୍ଥ ୧୮.୫ରୁ ୨୨.୯।`)}</p></div></section>` : ''}
+   <section class="sec"><h2>${L('Your body type', 'ଆପଣଙ୍କ ଶରୀର ପ୍ରକାର')}</h2><div id="hbt">${btypePicker('h_bt', bt, bi ? suggestType(bi.bmi) : '')}</div>
+    <p class="note">${esc(L(B.who, B.ow))}</p>
+    ${bp.planFor !== bt ? `<button class="pri" id="rebuild" style="width:100%;margin-top:10px">${L(`Update my thali for a ${B.t.toLowerCase()} build`, 'ଏହି ଶରୀର ପାଇଁ ଥାଳି ବଦଳାନ୍ତୁ')}</button>` : ''}</section>
+   <section class="sec"><div class="card3d"><div class="bh"><h2>${L('Your diet plan', 'ଆପଣଙ୍କ ଡାଏଟ୍')}</h2><span class="band">${(+m.kcal).toLocaleString('en-IN')} kcal</span></div>
+    ${mbar(L('Protein', 'ପ୍ରୋଟିନ୍'), mac.p, mac.p * 4, 'var(--haldi)')}${mbar(L('Carbs', 'କାର୍ବ'), mac.c, mac.c * 4, 'var(--saga)')}${mbar(L('Fat', 'ଚର୍ବି'), mac.f, mac.f * 9, 'var(--water)')}
+    <ul class="tips">${(LANG === 'or' ? B.od : B.diet).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <a href="#today">${L('See today\'s thali', 'ଆଜିର ଥାଳି ଦେଖନ୍ତୁ')}</a></div></section>
+   <section class="sec"><h2>${L('Your training week', 'ସପ୍ତାହର ବ୍ୟାୟାମ')}</h2>${trainStrip(m, bt)}
+    <div class="today3d card3d k-${tw.kind}"><span class="ico">${svg(tw.kind === 'strength' ? ICON.workout : ICON[tw.kind])}</span><p><small>${L('Today', 'ଆଜି')}</small><b>${esc(L(tw.t, tw.o))}</b>${tw.mins ? `<span>${tw.mins} ${L('minutes', 'ମିନିଟ୍')}</span>` : ''}</p>
+     ${tw.kind === 'strength' ? `<a href="#workout"><button class="pri">${L('Start', 'ଆରମ୍ଭ')}</button></a>` : ''}</div>
+    <p class="note">${L(`Built for a ${B.t.toLowerCase()} build${m.goal === 'lose' ? ' losing fat: a little more walking each week' : m.goal === 'gain' ? ' building muscle: strength first, short cardio' : ''}. A day counts as done when you mark the gym, do home moves, or reach ${sg.toLocaleString('en-IN')} steps.`, `ଜିମ୍, ଘର ବ୍ୟାୟାମ ବା ${sg.toLocaleString('en-IN')} ପାଦ ହେଲେ ଦିନଟି ପୂରା।`)}</p></section>
+   ${!cheatNow ? `<section class="sec"><div class="cheat card3d"><h2>${svg(ICON.cheat)} ${L('Cheat day', 'ଚିଟ୍ ଦିନ')}</h2>
+     ${nc == null ? `<p>${L('You have no cheat day set. One day a week of eating what you love makes it easier to stick with the plan.', 'ଚିଟ୍ ଦିନ ନାହିଁ। ସପ୍ତାହରେ ଦିନେ ପସନ୍ଦର ଖାଦ୍ୟ ଖାଇଲେ ଯୋଜନା ମାନିବା ସହଜ।')}</p><a href="#settings">${L('Pick a cheat day', 'ଚିଟ୍ ଦିନ ବାଛନ୍ତୁ')}</a>`
+     : `<p><b class="big">${nc === 1 ? L('Tomorrow', 'କାଲି') : L(`In ${nc} days`, `${nc} ଦିନ ପରେ`)}</b> · ${DAYS[addDays(d, nc).getDay()]}</p>
+     <p class="note">${L('Saving up for', 'ଅପେକ୍ଷା')}: ${foods.slice(0, 4).map(f => esc(L(f.t, f.o))).join(', ')}…</p>
+     <div class="row" style="margin-top:10px">${!usedThisWeek ? `<button id="cheatnow">${L('Make today my cheat day', 'ଆଜି ଚିଟ୍ ଦିନ କରନ୍ତୁ')}</button>` : ''}<a href="#settings">${L('Change day', 'ଦିନ ବଦଳାନ୍ତୁ')}</a></div>`}</div></section>` : ''}
+   <section class="sec"><a class="card3d lnk" href="#groceries">${svg(ICON.groceries)}<span><b>${L('Bazaar list', 'ବଜାର ତାଲିକା')}</b><small>${L('What to buy this week for your thali', 'ଏହି ସପ୍ତାହର ଥାଳି ପାଇଁ କିଣିବା')}</small></span></a></section>
+   <p class="note" style="padding-bottom:16px">${L('Estimates for healthy adults, not medical advice. Check with a doctor if you have a health condition or are pregnant.', 'ସୁସ୍ଥ ବୟସ୍କଙ୍କ ପାଇଁ ଆନୁମାନିକ, ଡାକ୍ତରୀ ପରାମର୍ଶ ନୁହେଁ।')}</p>`;
+  app.querySelectorAll('input[name=h_bt]').forEach(x => x.onchange = () => { bodySave({ btype: x.value }); render(); });
+  const rb = document.getElementById('rebuild'); if (rb) rb.onclick = async () => { rb.disabled = true; if (await rebuildPlan(bt)) { toast(L('Thali updated for your body type', 'ଥାଳି ବଦଳିଲା')); render(); } else rb.disabled = false; };
+  const cn = document.getElementById('cheatnow'); if (cn) cn.onclick = () => { bodySave({ moved: key(today()) }); toast(L('Today is your cheat day. Enjoy!', 'ଆଜି ଚିଟ୍ ଦିନ। ଉପଭୋଗ କରନ୍ତୁ!')); render(); };
+}
+
 // ================= Today =================
 function renderToday() {
   const m = viewM(), d = S.cur, r = logOf(m.id, d), pr = protein(m, d), tg = m.protein, pl = planOf(m, d), mine = m.id === S.me.id;
@@ -487,6 +633,7 @@ function renderToday() {
   app.innerHTML = `<section class="sec">${seg()}
    <div class="dn"><button id="prev" aria-label="Previous day" ${diff <= minDiff ? 'disabled' : ''}>‹</button><b>${diff === 0 ? t('today') : diff === -1 ? t('yesterday') : d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'})}</b><button id="next" aria-label="Next day" ${diff >= 0 ? 'disabled' : ''}>›</button></div>
    ${diff <= minDiff && !isPro() ? '<p class="note" style="text-align:center">Free shows the last 7 days. <a href="#upgrade">Pro</a> keeps all your history.</p>' : ''}
+   ${isCheat(m, d) ? `<p class="cheatban">${svg(ICON.cheat)}<span><b>${L('Cheat day', 'ଚିଟ୍ ଦିନ')}</b>${L('Eat what you love today. Your streak is safe.', 'ଆଜି ଯାହା ଭଲ ଲାଗେ ଖାଆନ୍ତୁ। ଷ୍ଟ୍ରିକ୍ ଭାଙ୍ଗିବ ନାହିଁ।')}</span></p>` : ''}
    ${thali(m, d, r, pl, groups, pr, tg)}
    ${tag ? `<span class="tag">${esc(tag)}</span>` : ''}
    ${pr >= tg ? `<p class="won-line">${t('hit')}</p>` : (mine && nxt ? `<div class="next"><p><b>${tg - pr} ${t('togo')}</b><span>${t('nextup')}: ${esc(io(nxt))}, +${+nxt.p} g</span></p><button class="pri" id="nx" data-id="${esc(nxt.id)}">${t('tickit')}</button></div>` : '')}
@@ -551,7 +698,8 @@ function depCard(dp) {
    ${kid ? `<p style="margin:6px 0"><b>Today's tiffin:</b> ${esc(tiffin)}</p>` : ''}
    <ul style="margin:6px 0 0;padding-left:20px;font-size:15px">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 }
-function renderTogether() {
+function renderTogether() { renderTogether0(); app.insertAdjacentHTML('afterbegin', `<section class="sec"><a class="card3d lnk" href="#groceries">${svg(ICON.groceries)}<span><b>${L('Bazaar list', 'ବଜାର ତାଲିକା')}</b><small>${L('What the family needs to buy this week', 'ପରିବାର ପାଇଁ ଏହି ସପ୍ତାହର ବଜାର')}</small></span></a></section>`); }
+function renderTogether0() {
   if (!isPro()) { app.innerHTML = lockCard('Do it together', 'Add your family, see everyone\'s protein, water, steps and gym days side by side, add kids and elders, and keep each other going.'); return; }
   const d0 = today();
   const card = m => {
@@ -878,6 +1026,9 @@ async function renderSettings() {
    <div style="margin-top:10px"><label>My non-veg days</label><div class="chips">${DAYS.map((d, i) => `<label><input type="checkbox" name="s_nv" value="${i}" ${me.nonveg_days.includes(i) ? 'checked' : ''}>${d}</label>`).join('')}</div></div>
    <p class="note">Now: ${me.protein} g protein, ${(+me.kcal).toLocaleString('en-IN')} kcal a day. Saving recalculates your targets and rebuilds your thali.</p>
    <button class="pri" style="width:100%">Save and rebuild my plan</button></form></section>
+  <section class="sec"><h2>${L('Body type and cheat day', 'ଶରୀର ପ୍ରକାର ଓ ଚିଟ୍ ଦିନ')}</h2>${(() => { const bp = bodyPrefs(), bi = bmiInfo(me.weight, me.height);
+    return `${btypePicker('s_bt', bp.btype, bi ? suggestType(bi.bmi) : '')}<div style="height:12px"></div><label>${L('Cheat day', 'ଚିଟ୍ ଦିନ')}</label>${radios('s_cheat', [...DAYS.map((x, i) => [String(i), x]), ['-1', L('No cheat day', 'ଚିଟ୍ ଦିନ ନାହିଁ')]], String(bp.cheat))}
+    <p class="note">${L('Saved on this phone. Changing the body type rebuilds your thali portions.', 'ଏହି ଫୋନରେ ସେଭ୍ ହୁଏ।')}</p><button class="pri" id="bsave" style="width:100%;margin-top:10px">${L('Save body type and cheat day', 'ସେଭ୍ କରନ୍ତୁ')}</button>`; })()}</section>
   <section class="sec"><h2>Odia calendar</h2><p class="note" style="margin:0 0 6px">On these days non-veg and egg items switch to chhena, soya and dal automatically.${owner ? '' : ' Only the household owner can change these.'}</p>
    ${chk('c_kar', hh.observe_kartika, 'Kartika month is veg for our family')}
    ${chk('c_noo', hh.kartika_no_onion, 'Show "no onion-garlic" during Kartika')}
@@ -918,9 +1069,13 @@ async function renderSettings() {
     const m = { name: $('s_nm').value.trim() || me.name, age: +$('s_ag').value || me.age, weight: +$('s_wt').value || me.weight, height: +$('s_ht').value || me.height, sex: me.sex,
       goal: v('s_goal'), activity: v('s_act'), diet: v('s_diet'), nonveg_days: [...app.querySelectorAll('input[name=s_nv]:checked')].map(x => +x.value) };
     if (m.diet !== 'nonveg') m.nonveg_days = []; else if (!m.nonveg_days.length) m.nonveg_days = [0,3,5];
-    Object.assign(m, calcTargets(m)); m.plan = buildPlan(m); m.extras = buildExtras(m);
-    const { sex, ...upd } = m;
+    Object.assign(m, calcTargets(m)); m.btype = bodyPrefs().btype; m.plan = buildPlan(m); m.extras = buildExtras(m);
+    const { sex, btype, ...upd } = m; bodySave({ planFor: btype });
     const { error } = await sb.from('members').update(upd).eq('id', me.id); toast(error ? 'Not saved' : `Saved: ${m.protein} g protein, ${m.kcal} kcal`); await loadAll(); render(); };
+  app.querySelectorAll('input[name=s_bt]').forEach(x => x.onchange = () => app.querySelectorAll('.bt').forEach(l => l.classList.toggle('on', l.contains(x) && x.checked)));
+  $('bsave').onclick = async () => { const v = n => app.querySelector(`input[name=${n}]:checked`)?.value, bt = v('s_bt') || bodyPrefs().btype, ch = +(v('s_cheat') ?? 0), old = bodyPrefs();
+    bodySave({ cheat: ch, moved: '' }); if (bt !== old.planFor) { if (!await rebuildPlan(bt)) return; } else bodySave({ btype: bt });
+    toast(L('Saved', 'ସେଭ୍ ହେଲା')); render(); };
   if ($('calsave')) $('calsave').onclick = async () => { const upd = { observe_kartika: $('c_kar').checked, kartika_no_onion: $('c_noo').checked, observe_manabasa: $('c_man').checked, veg_weekdays: [...app.querySelectorAll('input[name=c_vw]:checked')].map(x => +x.value) };
     const { error } = await sb.from('households').update(upd).eq('id', hh.id); toast(error ? 'Not saved' : 'Calendar saved'); await loadAll(); };
   if ($('prsave')) $('prsave').onclick = async () => { const prices = {}; for (const k of Object.keys(PRICES)) { const v = +$('p_' + k).value; if (v > 0) prices[k] = v; }
