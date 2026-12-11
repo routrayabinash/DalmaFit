@@ -34,6 +34,13 @@ const T = {
   budget:['Food budget','ଖାଦ୍ୟ ବଜେଟ୍'], cheap:['Cheapest protein','ଶସ୍ତା ପ୍ରୋଟିନ୍'], family:['Kids and elders','ପିଲା ଓ ବଡ଼ମାନେ'], challenge:['Step challenge: last 7 days','ପାଦ ପ୍ରତିଯୋଗିତା: ଗତ ୭ ଦିନ'],
   lang:['ଓଡ଼ିଆ','English'], waterL:['Water','ପାଣି'], stepsL:['Steps','ପାଦ'],
   togo:['g to go','ଗ୍ରାମ ବାକି'], nextup:['Next','ଏହା ପରେ'], tickit:['Ate it','ଖାଇଲି'], brief:['Morning brief','ସକାଳର ଯୋଜନା'], kcalnote:['Calories for the day: about','ଦିନର କ୍ୟାଲୋରି: ପ୍ରାୟ'],
+  moves:['Home moves','ଘରେ ବ୍ୟାୟାମ'], tmoves:['Today\'s moves','ଆଜିର ବ୍ୟାୟାମ'], startm:['Start','ଆରମ୍ଭ କରନ୍ତୁ'], restday:['Rest day. An easy 20 to 30 minute walk is enough today.','ବିଶ୍ରାମ ଦିନ। ଆଜି ୨୦ରୁ ୩୦ ମିନିଟ୍ ଧୀରେ ଚାଲିବା ଯଥେଷ୍ଟ।'],
+  anyway:['Do moves anyway','ତଥାପି ବ୍ୟାୟାମ କରନ୍ତୁ'], lvl:['Level','ସ୍ତର'], strength:['Strength day','ଶକ୍ତି ଦିନ'], cardio:['Heart and core day','ହୃଦୟ ଓ ପେଟ ଦିନ'], min:['min','ମିନିଟ୍'],
+  movesdone:['Moves done today','ଆଜିର ବ୍ୟାୟାମ ହେଲା'], again:['Do them again','ପୁଣି କରନ୍ତୁ'], howlong:['How long?','କେତେ ସମୟ?'], swap:['Swap dish','ଖାଦ୍ୟ ବଦଳାନ୍ତୁ'],
+  swapfor:['Swap for','ଏହା ବଦଳରେ'], backorig:['Back to the original','ପୁରୁଣାକୁ ଫେରନ୍ତୁ'], cancel:['Cancel','ବାତିଲ୍'], noswap:['No close swap for this one yet.','ଏହା ପାଇଁ ଏବେ କିଛି ବଦଳ ନାହିଁ।'],
+  warm:['Warm-up','ଗରମ ହେବା'], rest:['Rest','ବିଶ୍ରାମ'], next:['Next','ଏହା ପରେ'], didit:['Done','ହେଲା'], skip:['Skip','ଛାଡ଼ନ୍ତୁ'], go:['Go','ଆରମ୍ଭ'], stop:['Stop','ବନ୍ଦ'],
+  hard:['Too hard','ବହୁତ କଷ୍ଟ'], easy:['Too easy','ବହୁତ ସହଜ'], set:['Set','ସେଟ୍'], finished:['Session done','ବ୍ୟାୟାମ ଶେଷ'], yourlv:['Your levels','ଆପଣଙ୍କ ସ୍ତର'],
+  stepup:['You move up a level after two days of hitting the target.','ଦୁଇ ଦିନ ଲକ୍ଷ୍ୟ ପୂରଣ କଲେ ପରବର୍ତ୍ତୀ ସ୍ତରକୁ ଯିବେ।'], gymlog:['Gym log','ଜିମ୍ ଲଗ୍'], saveddid:['Saved what you did','ଯାହା କଲେ ସେଭ୍ ହେଲା'], nicework:['Nice work','ବହୁତ ଭଲ'],
   'After gym':['After gym','ବ୍ୟାୟାମ ପରେ'], 'Lunch':['Lunch','ମଧ୍ୟାହ୍ନ ଭୋଜନ'], 'Evening':['Evening','ସନ୍ଧ୍ୟା ଜଳଖିଆ'], 'Dinner':['Dinner','ରାତ୍ରି ଭୋଜନ'], 'Bedtime':['Bedtime','ଶୋଇବା ଆଗରୁ'],
 };
 const t = k => (T[k] || [k, k])[LANG === 'or' ? 1 : 0];
@@ -348,6 +355,7 @@ const ICON = {
   groceries:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   workout:'<path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/>',
   progress:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+  swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h18"/><path d="m17 20 4-4-4-4"/><path d="M21 16H3"/>',
 };
 const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const glass = '<svg viewBox="0 0 18 26" width="18" height="26" aria-hidden="true"><path d="M2 2h14l-2 22H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.4 11h11.2l-1.2 12H4.6z" fill="currentColor" opacity=".55"/></svg>';
@@ -471,7 +479,7 @@ function renderToday() {
   let meals = '', g = '';
   const groups = [...new Set(pl.map(i => i.g))].map(gn => { const its = pl.filter(i => i.g === gn), max = Math.max(...its.map(i => +i.p)), got = its.filter(i => r.meals.includes(i.id)).reduce((s, i) => s + i.p, 0); return { gn, got, max }; });
   for (const i of groups.flatMap(G => pl.filter(x => x.g === G.gn))) { if (i.g !== g) { const G = groups.find(x => x.gn === i.g); meals += `<li class="grp"><span>${esc(t(i.g))}</span><i class="${G.got >= G.max ? 'full' : ''}">${G.got} g</i></li>`; g = i.g; } const on = r.meals.includes(i.id);
-    meals += `<li><label class="it${on ? ' on' : ''}"><input type="checkbox" data-meal="${esc(i.id)}" ${on ? 'checked' : ''} ${mine ? '' : 'disabled'}><span>${esc(io(i))}</span><em>${+i.p} g</em></label></li>`; }
+    meals += `<li class="${mine ? 'sw' : ''}"><label class="it${on ? ' on' : ''}"><input type="checkbox" data-meal="${esc(i.id)}" ${on ? 'checked' : ''} ${mine ? '' : 'disabled'}><span>${esc(io(i))}</span><em>${+i.p} g</em></label>${mine ? `<button class="swb" data-swap="${esc(i.id)}" aria-label="${t('swap')}: ${esc(io(i))}" title="${t('swap')}">${svg(ICON.swap)}</button>` : ''}</li>`; }
   const xs = r.extras.reduce((s, x) => s + x, 0), ex = m.extras || [];
   const exLabel = q => q.length > 2 ? (LANG === 'or' ? q[1] : q[0]) : q[0], exG = q => +q[q.length - 1];
   const plateText = `${first(m.name)}'s thali (${d.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'short'})}${tag ? ', ' + tag : ''}):\n` + pl.map(i => `• ${io(i)} (${i.p} g)`).join('\n') + `\nProtein target ${tg} g. Made with ${APP}.`;
@@ -489,6 +497,7 @@ function renderToday() {
    <p class="note">${t('kcalnote')} ${(+m.kcal).toLocaleString('en-IN')} kcal.</p>
    ${mine ? `<p class="grp">${t('extra')}</p><div class="xs">${ex.map((q, i) => `<button data-x="${i}">${esc(exLabel(q))} <span>${exG(q)} g</span></button>`).join('')}${r.extras.length ? `<button data-undo="1">${t('undo')} (${xs} g)</button>` : ''}</div>` : (xs ? `<p class="note">Extras: ${xs} g</p>` : '')}
    <a class="wa" href="${wa(plateText)}" target="_blank" rel="noopener"><button style="width:100%;margin-top:12px">${t('sharePlate')}</button></a></section>
+   ${mine && diff === 0 ? `<section class="sec">${movesCard(m)}</section>` : ''}
    <section class="sec"><h2>${t('water')}</h2><div class="gl">${Array.from({length:12}, (_, i) => `<button data-g="${i}" aria-pressed="${i < r.water}" aria-label="Glass ${i+1}" ${mine ? '' : 'disabled'}>${glass}</button>`).join('')}</div>
    <p class="note">${t('glasses')}</p>
    ${garminCard(r, mine, diff)}
@@ -506,6 +515,8 @@ function renderToday() {
   document.getElementById('gym').onclick = () => editLog(l => { l.gym = !l.gym; });
   const nx = document.getElementById('nx'); if (nx) nx.onclick = () => editLog(l => { l.meals = [...new Set([...l.meals, nx.dataset.id])]; });
   const gs = document.getElementById('gsync'); if (gs) gs.onclick = () => watchSync(true);
+  app.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => openSwap(b.dataset.swap));
+  bindMoves();
 }
 const KS = { 'After gym':['Gym','ବ୍ୟାୟାମ'], 'Lunch':['Lunch','ମଧ୍ୟାହ୍ନ'], 'Evening':['Evening','ସନ୍ଧ୍ୟା'], 'Dinner':['Dinner','ରାତ୍ରି'], 'Bedtime':['Bedtime','ଶୋଇବା'] };
 function thali(m, d, r, pl, groups, pr, tg) {
@@ -614,16 +625,17 @@ function lineChart(id, pts, unit) {
   new ResizeObserver(draw).observe(s);
 }
 function renderWorkout() {
-  if (!isPro()) { app.innerHTML = lockCard('Workout log', 'Log sets, reps and weight, copy your last session in one tap, and watch your best lifts climb.'); return; }
   const m = viewM(), mine = m.id === S.me.id, k = key(today());
+  const homeMoves = mine ? `<section class="sec">${movesCard(m, { full: true })}${movesLevels(m)}</section>` : '';
+  if (!isPro()) { app.innerHTML = `${S.mates.length > 1 ? `<section class="sec">${seg()}</section>` : ''}${homeMoves}` + lockCard(t('gymlog'), 'Log gym sets, reps and weight, copy your last session in one tap, and watch your best lifts climb.'); bindSeg(); bindMoves(); return; }
   const W = S.workouts.filter(x => x.user_id === m.id);
   const days = [...new Set(W.map(x => x.day))].sort().reverse().slice(0, 8);
-  const exNames = [...new Set(W.map(x => x.exercise))];
+  const MV = new Set(Object.values(MOVE_FAMILIES).flatMap(f => f.moves.map(moveLogName))), exNames = [...new Set(W.filter(x => !MV.has(x.exercise)).map(x => x.exercise))];
   if (!exNames.includes(S.ex)) S.ex = exNames[0] || '';
   const best = {}; for (const x of W.filter(x => x.exercise === S.ex)) best[x.day] = Math.max(best[x.day] || 0, +x.weight);
   const pts = Object.keys(best).sort().map(d => [d, best[d]]), last = days.find(d => d !== k);
-  app.innerHTML = `${S.mates.length > 1 ? `<section class="sec">${seg()}</section>` : ''}
-   ${mine ? `<section class="sec"><h2>Log an exercise</h2><form id="wf"><label for="ex">Exercise</label><input id="ex" list="exl" required maxlength="40" placeholder="e.g. Squat" value="${esc(S.ex)}"><datalist id="exl">${EXERCISES.map(e => `<option value="${esc(e)}">`).join('')}</datalist>
+  app.innerHTML = `${S.mates.length > 1 ? `<section class="sec">${seg()}</section>` : ''}${homeMoves}
+   ${mine ? `<section class="sec"><h2>${t('gymlog')}</h2><form id="wf"><label for="ex">Exercise</label><input id="ex" list="exl" required maxlength="40" placeholder="e.g. Squat" value="${esc(S.ex)}"><datalist id="exl">${EXERCISES.map(e => `<option value="${esc(e)}">`).join('')}</datalist>
      <div class="form3" style="margin-top:8px"><div><label for="st2">Sets</label><input id="st2" type="number" inputmode="numeric" min="1" max="20" value="3"></div><div><label for="rp">Reps</label><input id="rp" type="number" inputmode="numeric" min="1" max="200" value="10"></div><div><label for="kg">Weight kg</label><input id="kg" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="0"></div></div>
      <button class="pri" style="width:100%;margin-top:10px">Save exercise</button></form>
      ${last ? `<button id="copy" style="width:100%;margin-top:8px">Copy last session (${esc(fmtD(last))}) to today</button>` : ''}</section>` : ''}
@@ -640,6 +652,119 @@ function renderWorkout() {
   if (cp) cp.onclick = async () => { const rows = W.filter(x => x.day === last).map(x => ({ user_id: S.me.id, day: k, exercise: x.exercise, sets: x.sets, reps: x.reps, weight: x.weight }));
     const { data } = await sb.from('workouts').insert(rows).select(); S.workouts.push(...(data || [])); toast('Copied'); render(); };
   app.querySelectorAll('[data-wd]').forEach(b => b.onclick = async () => { await sb.from('workouts').delete().eq('id', b.dataset.wd); S.workouts = S.workouts.filter(x => x.id != b.dataset.wd); render(); });
+}
+
+// ================= Home moves (free for everyone) =================
+// Preferences, too-hard/too-easy nudges and a copy of finished moves live on this phone.
+// Pro households also save finished moves to the workout log, so they show on every device.
+const mvKey = () => 'df-moves-' + (S.me ? S.me.id : '');
+function mvPrefs() { try { return Object.assign({ mins:10, adj:{}, hist:[] }, JSON.parse(localStorage.getItem(mvKey()) || '{}')); } catch (_) { return { mins:10, adj:{}, hist:[] }; } }
+function mvSave(p) { try { p.hist = (p.hist || []).filter(h => h.day >= key(addDays(today(), -180))); localStorage.setItem(mvKey(), JSON.stringify(p)); } catch (_) {} }
+const mvHistory = m => [...S.workouts.filter(x => x.user_id === m.id), ...(m.id === S.me.id ? mvPrefs().hist : [])];
+const mvDoneToday = m => { const k = key(today()), names = new Set(Object.values(MOVE_FAMILIES).flatMap(f => f.moves.map(moveLogName))); return mvHistory(m).some(h => h.day === k && names.has(h.exercise)); };
+const mvName = mv => mv.n;
+const lvDots = (lvl, of) => `<span class="lv" role="img" aria-label="${t('lvl')} ${lvl} / ${of}">${Array.from({ length: of }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('')}</span>`;
+function movesCard(m, opts) {
+  const o = opts || {}, prefs = mvPrefs(), anyway = !!S.mvAnyway, ses = moveSession(m, today(), mvHistory(m), { ...prefs, anyway }), done = mvDoneToday(m);
+  const head = ses.kind === 'rest' && !anyway ? t('restday') : `${t(ses.kind)} · ${ses.mins} ${t('min')}`;
+  const time = o.full ? `<p class="grp" style="margin-top:12px">${t('howlong')}</p><div class="chips" role="radiogroup" aria-label="${t('howlong')}">${[10, 20].map(n => `<label><input type="radio" name="mvmins" value="${n}" ${prefs.mins === n ? 'checked' : ''}>${n} ${t('min')}</label>`).join('')}</div>` : '';
+  const list = ses.moves.length ? `<ol>${ses.moves.map(mv => `<li><b>${esc(mvName(mv))}</b><small>${mv.sets} × ${moveAmount(mv)} ${esc(moveUnit(mv, LANG))}</small>${lvDots(mv.lvl, mv.of)}</li>`).join('')}</ol>` : '';
+  const btn = ses.moves.length ? `<button class="${done ? '' : 'pri'}" id="mvgo" style="width:100%">${done ? t('again') : t('startm')}</button>` : `<button id="mvany" style="width:100%;margin-top:12px">${t('anyway')}</button>`;
+  return `<div class="moves"><div class="mhead"><h3 style="margin:0">${o.full ? t('moves') : t('tmoves')}</h3>${done ? `<small style="color:var(--saga);font-weight:700">${t('movesdone')}</small>` : ''}</div>
+    <p class="note" style="margin-top:4px">${esc(head)}</p>${time}${list}${btn}</div>`;
+}
+function bindMoves() {
+  const go = document.getElementById('mvgo'); if (go) go.onclick = () => playMoves();
+  const an = document.getElementById('mvany'); if (an) an.onclick = () => { S.mvAnyway = true; render(); };
+  app.querySelectorAll('input[name=mvmins]').forEach(r => r.onchange = () => { const p = mvPrefs(); p.mins = +r.value; mvSave(p); render(); });
+}
+function movesLevels(m) {
+  const h = mvHistory(m), adj = mvPrefs().adj;
+  return `<details class="more"><summary>${t('yourlv')}</summary>${Object.entries(MOVE_FAMILIES).map(([fam, F]) => {
+    const lv = moveLevel(m, fam, h, m.id === S.me.id ? adj : {}), cap = moveCap(m, fam), mv = F.moves[lv - 1], nx = F.moves[lv];
+    return `<div class="li"><span>${esc(LANG === 'or' ? F.o : F.t)}: ${esc(mv.n)}<small>${lv < cap && nx ? `${t('next')}: ${esc(nx.n)}` : ''}</small></span>${lvDots(lv, cap)}</div>`; }).join('')}
+    <p class="note">${t('stepup')}</p></details>`;
+}
+
+// Guided player: warm-up, then each move set by set, with a rest timer between.
+let PL = null;
+function playMoves() {
+  const m = S.me, prefs = mvPrefs(), ses = moveSession(m, today(), mvHistory(m), { ...prefs, anyway: true });
+  const steps = [...ses.warm.map(w => ({ ...w, warm: true }))];
+  ses.moves.forEach((mv, i) => { for (let s = 1; s <= mv.sets; s++) { steps.push({ ...mv, set: s, mi: i }); if (!(i === ses.moves.length - 1 && s === mv.sets)) steps.push({ rest: ses.rest, after: mv, nextUp: s < mv.sets ? mv : ses.moves[i + 1] }); } });
+  PL = { ses, steps, i: 0, done: ses.moves.map(() => 0), left: 0, timer: null, running: false };
+  const dlg = document.getElementById('player');
+  dlg.onclose = () => { clearInterval(PL && PL.timer); };
+  dlg.showModal(); plStep();
+}
+function plTick(onEnd) {
+  clearInterval(PL.timer); PL.running = true;
+  PL.timer = setInterval(() => { PL.left--; const el = document.getElementById('pla'); if (el) el.firstChild.nodeValue = Math.max(PL.left, 0); const bar = document.getElementById('plb'); if (bar) bar.style.width = (100 * (1 - PL.left / PL.total)) + '%';
+    if (PL.left <= 0) { clearInterval(PL.timer); PL.running = false; try { navigator.vibrate && navigator.vibrate(200); } catch (_) {} onEnd(); } }, 1000);
+}
+function plStep() {
+  const dlg = document.getElementById('player'), st = PL.steps[PL.i];
+  if (!st) return plFinish();
+  const total = PL.steps.length, prog = Math.round(100 * PL.i / total);
+  const stop = `<button id="plx" style="justify-self:start;min-height:40px">${t('stop')}</button>`;
+  if (st.rest) {
+    PL.left = PL.total = st.rest;
+    dlg.innerHTML = `<div class="pl resting">${stop}<div class="bar"><s style="width:${prog}%"></s></div><p class="stepn">${t('rest')}</p><h2>${t('rest')}</h2>
+      <p class="cue">${t('next')}: ${esc(st.nextUp.n)}${st.nextUp === st.after ? ` (${t('set')} ${(PL.steps[PL.i + 1] || {}).set || ''})` : ''}</p>
+      <p class="amt" id="pla" aria-live="off">${PL.left}<small>s</small></p><div class="bar"><s id="plb" style="width:0%"></s></div>
+      <div class="act"><button class="pri" id="plskip">${t('skip')}</button></div></div>`;
+    plTick(() => { PL.i++; plStep(); });
+    document.getElementById('plskip').onclick = () => { clearInterval(PL.timer); PL.i++; plStep(); };
+  } else {
+    const timed = !!st.secs, amt = moveAmount(st);
+    const label = st.warm ? t('warm') : `${t('set')} ${st.set} / ${st.sets} · ${t('lvl')} ${st.lvl}`;
+    dlg.innerHTML = `<div class="pl">${stop}<div class="bar"><s style="width:${prog}%"></s></div><p class="stepn">${esc(label)}</p><h2>${esc(st.n)}</h2><p class="cue">${esc(st.cue)}</p>
+      <p class="amt" id="pla">${amt}<small>${esc(moveUnit(st, LANG))}</small></p>${timed ? '<div class="bar"><s id="plb" style="width:0%"></s></div>' : ''}
+      <div class="act">${timed ? `<button class="pri" id="plgo">${t('go')}</button>` : `<button class="pri" id="pldone">${t('didit')}</button>`}
+      ${st.warm ? `<button id="plskip">${t('skip')}</button>` : `<div class="row2"><button id="plhard">${t('hard')}</button><button id="pleasy">${t('easy')}</button></div>`}</div></div>`;
+    const finishSet = () => { if (!st.warm) PL.done[st.mi]++; PL.i++; plStep(); };
+    const g = document.getElementById('plgo');
+    if (g) g.onclick = () => { if (PL.running) { clearInterval(PL.timer); PL.running = false; finishSet(); return; } PL.left = PL.total = amt * (st.side ? 2 : 1); document.getElementById('pla').firstChild.nodeValue = PL.left; g.textContent = t('didit'); plTick(finishSet); };
+    const dn = document.getElementById('pldone'); if (dn) dn.onclick = finishSet;
+    const sk = document.getElementById('plskip'); if (sk) sk.onclick = () => { clearInterval(PL.timer); PL.running = false; PL.i++; plStep(); };
+    const nudge = d => { const p = mvPrefs(); p.adj[st.fam] = Math.max(-4, Math.min(4, (p.adj[st.fam] || 0) + d)); mvSave(p); toast(d < 0 ? 'Easier move from next time' : 'Harder move from next time'); };
+    const hd = document.getElementById('plhard'); if (hd) hd.onclick = () => nudge(-1);
+    const es = document.getElementById('pleasy'); if (es) es.onclick = () => nudge(1);
+  }
+  document.getElementById('plx').onclick = () => plFinish(true);
+}
+async function plFinish(stopped) {
+  clearInterval(PL.timer);
+  const dlg = document.getElementById('player'), k = key(today());
+  const rows = PL.ses.moves.map((mv, i) => ({ mv, sets: PL.done[i] })).filter(x => x.sets > 0).map(({ mv, sets }) => ({ user_id: S.me.id, day: k, exercise: moveLogName(mv), sets, reps: moveAmount(mv), weight: 0 }));
+  PL = null;
+  if (!rows.length) { dlg.close(); return; }
+  const p = mvPrefs(); p.hist.push(...rows.map(r => ({ exercise: r.exercise, day: r.day, reps: r.reps, sets: r.sets }))); mvSave(p);
+  if (isPro()) { const { data } = await sb.from('workouts').insert(rows).select(); if (data) S.workouts.push(...data); }
+  const keep = S.cur, view = S.view; S.cur = today(); S.view = S.me.id; editLog(l => { l.gym = true; }); S.cur = keep; S.view = view;
+  dlg.innerHTML = `<div class="pl"><p class="stepn">${t('finished')}</p><h2>${stopped ? t('saveddid') : t('nicework')}</h2>
+    <p class="cue">${rows.map(r => esc(r.exercise.replace(' (seconds)', '')) + ': ' + r.sets + ' × ' + r.reps).join('<br>')}</p>
+    <div class="act"><button class="pri" id="plok">${t('done')}</button></div></div>`;
+  document.getElementById('plok').onclick = () => { dlg.close(); render(); };
+}
+
+// ================= Dish swaps (free for everyone) =================
+function openSwap(itemId) {
+  const m = S.me, item = (m.plan || []).find(i => i.id === itemId); if (!item) return;
+  const opts = swapOptions(item, m), dlg = document.getElementById('sheet');
+  dlg.innerHTML = `<h2 id="sheet-h">${t('swapfor')}</h2><p class="note" style="margin:0 0 8px">${esc(io(item))} · ${+item.p} g</p>
+    ${opts.length ? opts.map(x => `<button class="opt" data-dish="${esc(x.id)}"><span>${esc(LANG === 'or' ? x.o : x.t)}</span><em>${x.p} g</em></button>`).join('') : `<p class="note">${t('noswap')}</p>`}
+    ${item.orig ? `<button class="opt" data-dish=""><span>${t('backorig')}<small>${esc(LANG === 'or' ? item.orig.o : item.orig.t)}</small></span><em>${+item.orig.p} g</em></button>` : ''}
+    <button id="swx" style="width:100%;margin-top:12px">${t('cancel')}</button>`;
+  dlg.showModal();
+  document.getElementById('swx').onclick = () => dlg.close();
+  dlg.querySelectorAll('[data-dish]').forEach(b => b.onclick = async () => {
+    const plan = applySwap(m.plan, itemId, b.dataset.dish ? DISHES.find(x => x.id === b.dataset.dish) : null);
+    const { error } = await sb.from('members').update({ plan }).eq('id', m.id);
+    if (error) return toast('Not saved. Check internet.');
+    m.plan = plan; const mm = mate(m.id); if (mm) mm.plan = plan;
+    dlg.close(); toast('Swapped'); render();
+  });
 }
 
 // ================= Progress =================
