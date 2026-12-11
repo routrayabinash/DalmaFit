@@ -628,9 +628,10 @@ function renderWorkout() {
   const m = viewM(), mine = m.id === S.me.id, k = key(today());
   const homeMoves = mine ? `<section class="sec">${movesCard(m, { full: true })}${movesLevels(m)}</section>` : '';
   if (!isPro()) { app.innerHTML = `${S.mates.length > 1 ? `<section class="sec">${seg()}</section>` : ''}${homeMoves}` + lockCard(t('gymlog'), 'Log gym sets, reps and weight, copy your last session in one tap, and watch your best lifts climb.'); bindSeg(); bindMoves(); return; }
-  const W = S.workouts.filter(x => x.user_id === m.id);
+  // The gym log leaves out home moves: those live in their own card above.
+  const MV = new Set(Object.values(MOVE_FAMILIES).flatMap(f => f.moves.map(moveLogName))), W = S.workouts.filter(x => x.user_id === m.id && !MV.has(x.exercise));
   const days = [...new Set(W.map(x => x.day))].sort().reverse().slice(0, 8);
-  const MV = new Set(Object.values(MOVE_FAMILIES).flatMap(f => f.moves.map(moveLogName))), exNames = [...new Set(W.filter(x => !MV.has(x.exercise)).map(x => x.exercise))];
+  const exNames = [...new Set(W.map(x => x.exercise))];
   if (!exNames.includes(S.ex)) S.ex = exNames[0] || '';
   const best = {}; for (const x of W.filter(x => x.exercise === S.ex)) best[x.day] = Math.max(best[x.day] || 0, +x.weight);
   const pts = Object.keys(best).sort().map(d => [d, best[d]]), last = days.find(d => d !== k);
@@ -641,7 +642,7 @@ function renderWorkout() {
      ${last ? `<button id="copy" style="width:100%;margin-top:8px">Copy last session (${esc(fmtD(last))}) to today</button>` : ''}</section>` : ''}
    <section class="sec"><h2>${mine ? 'My' : esc(first(m.name)) + "'s"} best weight</h2>${exNames.length ? `<select id="exs" aria-label="Exercise">${exNames.map(e => `<option ${e === S.ex ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select><div class="fig"><svg id="wch"></svg></div>` : '<p class="note">No workouts logged yet.</p>'}</section>
    <section class="sec"><h2>Recent sessions</h2>${days.map(d => `<h3 style="margin:12px 0 6px">${d === k ? 'Today' : esc(fmtD(d))}</h3>` + W.filter(x => x.day === d).map(x => `<div class="li"><span>${esc(x.exercise)}<small>${+x.sets} × ${+x.reps} · ${+x.weight} kg</small></span>${mine ? `<button class="x" data-wd="${x.id}">Remove</button>` : ''}</div>`).join('')).join('') || '<p class="note">Nothing yet.</p>'}</section>`;
-  bindSeg(); lineChart('wch', pts, 'kg');
+  bindSeg(); bindMoves(); lineChart('wch', pts, 'kg');
   const exs = document.getElementById('exs'); if (exs) exs.onchange = () => { S.ex = exs.value; render(); };
   const wf = document.getElementById('wf');
   if (wf) wf.onsubmit = async e => { e.preventDefault(); const ex = document.getElementById('ex').value.trim(); if (!ex) return;
