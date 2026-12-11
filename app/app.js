@@ -707,7 +707,7 @@ function plStep() {
   const dlg = document.getElementById('player'), st = PL.steps[PL.i];
   if (!st) return plFinish();
   const total = PL.steps.length, prog = Math.round(100 * PL.i / total);
-  const stop = `<button id="plx" style="justify-self:start;min-height:40px">${t('stop')}</button>`;
+  const stop = `<button id="plx" style="justify-self:start;width:auto;min-height:40px;padding:0 18px">${t('stop')}</button>`;
   if (st.rest) {
     PL.left = PL.total = st.rest;
     dlg.innerHTML = `<div class="pl resting">${stop}<div class="bar"><s style="width:${prog}%"></s></div><p class="stepn">${t('rest')}</p><h2>${t('rest')}</h2>
@@ -744,7 +744,7 @@ async function plFinish(stopped) {
   if (isPro()) { const { data } = await sb.from('workouts').insert(rows).select(); if (data) S.workouts.push(...data); }
   const keep = S.cur, view = S.view; S.cur = today(); S.view = S.me.id; editLog(l => { l.gym = true; }); S.cur = keep; S.view = view;
   dlg.innerHTML = `<div class="pl"><p class="stepn">${t('finished')}</p><h2>${stopped ? t('saveddid') : t('nicework')}</h2>
-    <p class="cue">${rows.map(r => esc(r.exercise.replace(' (seconds)', '')) + ': ' + r.sets + ' × ' + r.reps).join('<br>')}</p>
+    <p class="cue">${rows.map(r => esc(r.exercise.replace(/ \(home(, seconds)?\)$/, '')) + ': ' + r.sets + ' × ' + r.reps).join('<br>')}</p>
     <div class="act"><button class="pri" id="plok">${t('done')}</button></div></div>`;
   document.getElementById('plok').onclick = () => { dlg.close(); render(); };
 }
