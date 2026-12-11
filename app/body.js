@@ -21,23 +21,23 @@ function bmiInfo(weight, height) {
 
 // Body types, said plainly. The app suggests one from BMI and the person can change it.
 const BODY_TYPES = {
-  lean: { t:'Lean', o:'ପତଳା', who:'Slim build. Finds it hard to put on weight.', ow:'ପତଳା ଗଠନ। ଓଜନ ବଢ଼ାଇବା କଷ୍ଟ।', carbs:.6,
+  lean: { t:'Lean', o:'ପତଳା', who:'Slim build. Finds it hard to put on weight.', ow:'ପତଳା ଗଠନ। ଓଜନ ବଢ଼ାଇବା କଷ୍ଟ।', fat:.25,
     diet:['A bigger bhata portion and a snack between meals, so you are never running on empty.','Banana with badam or a glass of sattu pana in the evening.','Milk or dahi at bedtime for slow protein through the night.'],
     od:['ଭାତ ଟିକେ ଅଧିକ ଓ ଦୁଇ ଖାଇବା ମଝିରେ ଜଳଖିଆ।','ସନ୍ଧ୍ୟାରେ କଦଳୀ ଓ ବାଦାମ ବା ଛତୁ ପଣା।','ଶୋଇବା ଆଗରୁ ଦୁଧ ବା ଦହି।'] },
-  athletic: { t:'Athletic', o:'ଖେଳାଳି', who:'Medium build. Builds muscle fairly easily.', ow:'ମଧ୍ୟମ ଗଠନ। ମାଂସପେଶୀ ସହଜରେ ବଢ଼େ।', carbs:.55,
+  athletic: { t:'Athletic', o:'ଖେଳାଳି', who:'Medium build. Builds muscle fairly easily.', ow:'ମଧ୍ୟମ ଗଠନ। ମାଂସପେଶୀ ସହଜରେ ବଢ଼େ।', fat:.27,
     diet:['Keep the thali balanced: bhata, dalma, a protein dish and saga at lunch.','Eat your biggest carbs around the gym: roti or chuda after training.','Protein at every meal: eggs, chhena, dal, macha or soya.'],
     od:['ଥାଳି ସନ୍ତୁଳିତ ରଖନ୍ତୁ: ଭାତ, ଡାଲମା, ପ୍ରୋଟିନ୍ ଓ ଶାଗ।','ଜିମ୍ ପରେ ରୁଟି ବା ଚୁଡ଼ା।','ପ୍ରତି ଖାଇବାରେ ପ୍ରୋଟିନ୍: ଅଣ୍ଡା, ଛେନା, ଡାଲି, ମାଛ ବା ସୋୟା।'] },
-  solid: { t:'Solid', o:'ଭାରି ଗଠନ', who:'Broad build. Puts on weight easily.', ow:'ଚଉଡ଼ା ଗଠନ। ସହଜରେ ଓଜନ ବଢ଼େ।', carbs:.45,
+  solid: { t:'Solid', o:'ଭାରି ଗଠନ', who:'Broad build. Puts on weight easily.', ow:'ଚଉଡ଼ା ଗଠନ। ସହଜରେ ଓଜନ ବଢ଼େ।', fat:.3,
     diet:['Smaller bhata, a big bowl of saga or santula, and dal for fullness.','Ghugni or gaja mung in the evening instead of mudhi or bara.','Tea without sugar, and fried snacks only on your cheat day.'],
     od:['ଭାତ କମ୍, ବଡ଼ ବାଟି ଶାଗ ବା ସନ୍ତୁଳା, ଓ ଡାଲି।','ସନ୍ଧ୍ୟାରେ ମୁଢ଼ି ବଦଳରେ ଘୁଗୁନି ବା ଗଜା ମୁଗ।','ଚିନି ବିନା ଚା, ଭଜା କେବଳ ଚିଟ୍ ଦିନ।'] },
 };
 function suggestType(bmi) { return bmi < 20 ? 'lean' : bmi >= 24 ? 'solid' : 'athletic'; }
 
 // Grams of protein, carbs and fat for the day. Protein comes from the person's target;
-// the rest of the calories are split by body type.
+// fat is a share of the day set by body type, and carbs fill the rest.
 function macros(kcal, protein, type) {
-  const bt = BODY_TYPES[type] || BODY_TYPES.athletic, left = Math.max(0, kcal - protein * 4);
-  const c = Math.round(left * bt.carbs / 4 / 5) * 5, f = Math.round(left * (1 - bt.carbs) / 9 / 5) * 5;
+  const bt = BODY_TYPES[type] || BODY_TYPES.athletic, f = Math.round(kcal * bt.fat / 9 / 5) * 5;
+  const c = Math.max(0, Math.round((kcal - protein * 4 - f * 9) / 4 / 5) * 5);
   return { p: protein, c, f };
 }
 
