@@ -387,8 +387,12 @@ function bindLang() { const b = document.getElementById('lng'); if (b) b.onclick
 let authMode = 'up';
 function renderAuth() {
   document.getElementById('sub').textContent = 'Gym diet from your own Odia kitchen';
-  app.innerHTML = `<div class="auth"><div style="text-align:right">${langBtn()}</div><h2>${authMode === 'in' ? (LANG === 'or' ? 'ପୁଣି ସ୍ୱାଗତ' : 'Welcome back') : (LANG === 'or' ? 'ମାଗଣାରେ ଆରମ୍ଭ କରନ୍ତୁ' : 'Start free')}</h2>
-  <p class="note" style="margin:0 0 14px">${authMode === 'in' ? 'Sign in to your DalmaFit account.' : 'Free for one person. Every new account gets 7 days of Pro.'}</p>
+  const perks = authMode === 'in' ? '' : `<ul class="perks">
+    <li><b>Your thali plan</b> Dalma, bhata, chhena and macha portions set to your protein and calories.</li>
+    <li><b>Home workouts</b> Short routines that step up a level as you get stronger.</li>
+    <li><b>7 days of Pro free</b> Then free for one person. No card needed.</li></ul>`;
+  app.innerHTML = `<div class="auth"><div class="auth-top"><img src="icons/icon-192.png" alt="" width="56" height="56" class="auth-icon">${langBtn()}</div><h2>${authMode === 'in' ? (LANG === 'or' ? 'ପୁଣି ସ୍ୱାଗତ' : 'Welcome back') : (LANG === 'or' ? 'ମାଗଣାରେ ଆରମ୍ଭ କରନ୍ତୁ' : 'Start free')}</h2>
+  <p class="note" style="margin:0 0 14px">${authMode === 'in' ? 'Sign in to your DalmaFit account.' : 'Create your account, then answer a few quick questions and your plan is ready in about a minute.'}</p>${perks}
   <form id="af"><label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
   <div style="height:10px"></div><label for="pw">Password (at least 6 characters)</label><input id="pw" type="password" autocomplete="${authMode === 'in' ? 'current-password' : 'new-password'}" minlength="6" required>
   <div style="height:14px"></div><button class="pri" style="width:100%">${authMode === 'in' ? 'Sign in' : 'Create account'}</button>
